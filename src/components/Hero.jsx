@@ -84,7 +84,7 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
   };
 
   return (
-    <section className="hero" style={{ position: 'relative', height: '85vh', overflow: 'hidden' }}>
+    <section className="hero">
       {/* Preload active image for performance */}
       <img src={settings.hero_bg || activeCar.image} alt="" style={{ display: 'none' }} fetchPriority="high" />
       {/* Background with Overlay and Cinematic Zoom */}
@@ -136,16 +136,7 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
 
       {/* Alternating Texts Overlay */}
       {heroTexts.length > 0 && (
-        <div style={{
-          position: 'absolute',
-          top: '40%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: '90%',
-          textAlign: 'center',
-          zIndex: 5,
-          pointerEvents: 'none'
-        }}>
+        <div className="hero-text-overlay">
           <BlurText
             key={`${textIndex}-${heroTexts[textIndex].id}`}
             text={heroTexts[textIndex].text}
@@ -161,12 +152,7 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
         </div>
       )}
 
-      <div style={{ 
-        position: 'absolute',
-        bottom: '10px',
-        width: '100%',
-        zIndex: 10
-      }}>
+      <div className="hero-carousel-wrap">
         {/* Carousel Miniatures at the bottom - Infinite Scroll */}
         <div className="hero-carousel" style={{ 
           width: '100%', 
@@ -223,7 +209,6 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
                   }
                 }}
                 style={{
-                  minWidth: '220px',
                   borderRadius: '12px',
                   cursor: 'pointer',
                   position: 'relative',
@@ -234,8 +219,9 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
                   overflow: 'hidden',
                   background: 'rgba(255,255,255,0.03)'
                 }}
+                className="hero-carousel-card"
               >
-                <div style={{ position: 'relative', width: '100%', height: '130px', background: '#000' }}>
+                <div className="hero-carousel-thumb">
                   <img 
                     src={car.image} 
                     alt={car.name}
@@ -243,7 +229,7 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
                     decoding="async"
                     style={{
                       width: '100%',
-                      height: '130px',
+                      height: '100%',
                       objectFit: 'cover',
                       objectPosition: 'center',
                       display: 'block',
@@ -273,6 +259,39 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
       </div>
 
       <style dangerouslySetInnerHTML={{ __html: `
+        .hero {
+          position: relative;
+          height: 82vh;
+          min-height: 520px;
+          max-height: 760px;
+          padding: 0;
+          overflow: hidden;
+        }
+        .hero-text-overlay {
+          position: absolute;
+          top: 39%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 90%;
+          text-align: center;
+          z-index: 5;
+          pointer-events: none;
+        }
+        .hero-carousel-wrap {
+          position: absolute;
+          bottom: 16px;
+          width: 100%;
+          z-index: 10;
+        }
+        .hero-carousel-card {
+          min-width: 220px;
+        }
+        .hero-carousel-thumb {
+          position: relative;
+          width: 100%;
+          height: 130px;
+          background: #000;
+        }
         .hero-carousel-list::-webkit-scrollbar {
           display: none;
         }
@@ -281,6 +300,23 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
           scrollbar-width: none;
         }
         @media (max-width: 768px) {
+          .hero {
+            height: clamp(390px, 54svh, 460px);
+            min-height: 360px;
+            max-height: 480px;
+          }
+          .hero-text-overlay {
+            top: 36%;
+          }
+          .hero-carousel-wrap {
+            bottom: 16px;
+          }
+          .hero-carousel-card {
+            min-width: 188px;
+          }
+          .hero-carousel-thumb {
+            height: 112px;
+          }
           .hero-carousel-list {
             padding-bottom: 0px !important;
           }
@@ -292,8 +328,8 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
             justify-content: center;
           }
           .hero-blur-text {
-            font-size: 2.2rem !important;
-            line-height: 1.2;
+            font-size: clamp(1.75rem, 8.5vw, 2.3rem) !important;
+            line-height: 1.15;
             color: #fff;
             font-weight: 800;
             text-transform: uppercase;

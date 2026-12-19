@@ -260,6 +260,58 @@ section {
   display: none;
 }
 
+.brand-ribbon {
+  padding: 12px 0;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  position: relative;
+  z-index: 20;
+}
+
+.brand-ribbon-grid {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 0 8px;
+}
+
+.brand-ribbon-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+}
+
+.brand-ribbon-item .brand-logo {
+  max-height: 34px;
+  width: auto;
+}
+
+@media (max-width: 768px) {
+  .brand-ribbon {
+    padding: 10px 6px;
+  }
+  .brand-ribbon-grid {
+    justify-content: center;
+    gap: 8px 12px;
+    padding: 0;
+  }
+  .brand-ribbon-item {
+    padding: 2px 4px;
+  }
+  .brand-ribbon-item .brand-logo {
+    max-height: 26px;
+  }
+}
+
 .inventory-section {
   width: 100%;
   overflow-x: hidden;

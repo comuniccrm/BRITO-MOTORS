@@ -115,26 +115,12 @@ function App() {
         <Hero onSelectCar={handleOpenModal} cars={CARS} loading={carsLoading} />
 
         {/* Brand Ribbon - Harmonic Symbols Only */}
-        <section className="brand-ribbon glass-effect" style={{ 
-          padding: '12px 0', 
-          borderTop: 'none', 
-          borderLeft: 'none', 
-          borderRight: 'none',
-          position: 'relative',
-          zIndex: 20
-        }}>
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'space-between', 
-            alignItems: 'center', 
-            gap: '1px', 
-            flexWrap: 'wrap',
-            width: '100%',
-            padding: '0'
-          }}>
+        <section className="brand-ribbon glass-effect">
+          <div className="brand-ribbon-grid">
             {BRANDS.filter(b => b.name !== 'Todos').map((brand, idx) => (
               <motion.div 
                 key={idx} 
+                className="brand-ribbon-item"
                 whileHover={{ scale: 1.1, opacity: 1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => {
@@ -142,16 +128,7 @@ function App() {
                   document.getElementById('estoque')?.scrollIntoView({ behavior: 'smooth' });
                 }}
                 style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  opacity: selectedBrand === brand.name ? 1 : 0.8,
-                  transition: 'all 0.3s ease',
-                  background: 'transparent',
-                  border: 'none',
-                  padding: '2px 6px',
-                  borderRadius: '0',
+                  opacity: selectedBrand === brand.name ? 1 : 0.85,
                 }}
               >
                 <motion.img 
@@ -170,7 +147,6 @@ function App() {
                   }}
                   style={{ 
                     transition: 'filter 0.3s ease',
-                    maxHeight: '34px',
                     objectFit: 'contain'
                   }} 
                 />
