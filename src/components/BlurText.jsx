@@ -24,10 +24,13 @@ const BlurText = ({
   easing = t => t,
   onAnimationComplete,
   stepDuration = 0.35,
-  style = {}
+  style = {},
+  singleLineAutoFit = false,
+  baseScale = 1
 }) => {
   const elements = animateBy === 'words' ? text.split(' ') : text.split('');
   const [inView, setInView] = useState(false);
+  const [fittedScale, setFittedScale] = useState(baseScale);
   const ref = useRef(null);
 
   useEffect(() => {
@@ -44,6 +47,41 @@ const BlurText = ({
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, [threshold, rootMargin]);
+
+  useEffect(() => {
+    if (!singleLineAutoFit) return;
+
+    const recalc = () => {
+      const el = ref.current;
+      const parent = el?.parentElement;
+      if (!el || !parent) return;
+
+      const available = Math.max(120, parent.clientWidth - 20);
+      const naturalWidth = el.scrollWidth;
+      if (!naturalWidth) return;
+
+      const maxFit = available / naturalWidth;
+      setFittedScale(Math.min(Number(baseScale) || 1, maxFit));
+    };
+
+    recalc();
+    const raf = requestAnimationFrame(recalc);
+    let ro;
+    if (typeof ResizeObserver !== 'undefined' && ref.current?.parentElement) {
+      ro = new ResizeObserver(recalc);
+      ro.observe(ref.current.parentElement);
+    }
+    window.addEventListener('resize', recalc);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(recalc).catch(() => {});
+    }
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', recalc);
+      ro?.disconnect();
+    };
+  }, [singleLineAutoFit, baseScale, text, style.fontFamily, style.fontWeight, style.letterSpacing]);
 
   const defaultFrom = useMemo(
     () =>
@@ -75,10 +113,13 @@ const BlurText = ({
       ref={ref} 
       className={className} 
       style={{ 
-        display: 'flex', 
-        flexWrap: 'wrap', 
+        display: singleLineAutoFit ? 'inline-flex' : 'flex',
+        flexWrap: singleLineAutoFit ? 'nowrap' : 'wrap',
+        whiteSpace: singleLineAutoFit ? 'nowrap' : undefined,
         justifyContent: 'center',
-        ...style 
+        transformOrigin: 'center center',
+        ...style,
+        ...(singleLineAutoFit ? { transform: `scale(${fittedScale})` } : {})
       }}
     >
       {elements.map((segment, index) => {

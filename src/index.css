@@ -276,8 +276,11 @@ section {
   top: 40%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 90%;
+  width: 94%;
   text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   z-index: 5;
   pointer-events: none;
 }
@@ -417,10 +420,10 @@ section {
   }
 
   .hero-blur-text {
-    font-size: clamp(1.9rem, 9vw, 2.35rem) !important;
+    font-size: clamp(1.7rem, 8.2vw, 2.35rem) !important;
     line-height: 1.15;
     font-weight: 800;
-    letter-spacing: 2px;
+    letter-spacing: 0.08em;
     text-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
   }
 

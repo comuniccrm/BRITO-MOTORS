@@ -110,18 +110,19 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
       {currentText && (
         <div className="hero-text-overlay">
           <BlurText
-            key={`${textIndex}-${currentText.id}`}
+            key={`${textIndex}-${currentText.id}-${settings.hero_font || 'Montserrat'}`}
             text={currentText.text}
             delay={50}
             animateBy="letters"
             direction="top"
             className="hero-blur-text"
+            singleLineAutoFit
+            baseScale={Number(currentText.size) || 1}
             style={{
               color: currentText.color || '#ffffff',
               fontFamily: heroFontFamily,
               fontWeight: heroFontMeta.weight,
-              letterSpacing: heroFontMeta.tracking,
-              transform: `scale(${currentText.size || 1})`
+              letterSpacing: heroFontMeta.tracking
             }}
           />
         </div>
