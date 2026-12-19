@@ -261,15 +261,13 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
       <style dangerouslySetInnerHTML={{ __html: `
         .hero {
           position: relative;
-          height: 82vh;
-          min-height: 520px;
-          max-height: 760px;
+          height: 85vh;
           padding: 0;
           overflow: hidden;
         }
         .hero-text-overlay {
           position: absolute;
-          top: 39%;
+          top: 40%;
           left: 50%;
           transform: translate(-50%, -50%);
           width: 90%;
@@ -279,7 +277,7 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
         }
         .hero-carousel-wrap {
           position: absolute;
-          bottom: 16px;
+          bottom: 10px;
           width: 100%;
           z-index: 10;
         }
@@ -301,21 +299,7 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
         }
         @media (max-width: 768px) {
           .hero {
-            height: clamp(390px, 54svh, 460px);
-            min-height: 360px;
-            max-height: 480px;
-          }
-          .hero-text-overlay {
-            top: 36%;
-          }
-          .hero-carousel-wrap {
-            bottom: 16px;
-          }
-          .hero-carousel-card {
-            min-width: 188px;
-          }
-          .hero-carousel-thumb {
-            height: 112px;
+            height: clamp(500px, calc(100svh - 175px), 660px);
           }
           .hero-carousel-list {
             padding-bottom: 0px !important;
@@ -328,8 +312,8 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
             justify-content: center;
           }
           .hero-blur-text {
-            font-size: clamp(1.75rem, 8.5vw, 2.3rem) !important;
-            line-height: 1.15;
+            font-size: 2.2rem !important;
+            line-height: 1.2;
             color: #fff;
             font-weight: 800;
             text-transform: uppercase;
