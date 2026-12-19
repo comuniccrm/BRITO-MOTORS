@@ -38,7 +38,9 @@ const ProfileCardComponent = ({
   status = 'Online',
   contactText = 'Contact',
   showUserInfo = true,
-  onContactClick
+  onContactClick,
+  isInteractiveActive = false,
+  onActivateMedia
 }) => {
   const media = useMemo(
     () => resolveClientMedia({ mediaType, avatarUrl, videoUrl, instagramUrl }),
@@ -329,14 +331,27 @@ const ProfileCardComponent = ({
             <div className="pc-glare" />
             <div className="pc-content pc-avatar-content">
               {media.type === 'instagram' ? (
-                <iframe
-                  className="pc-media-instagram"
-                  src={media.src}
-                  title={`Vídeo de ${name || 'Cliente'}`}
-                  loading="lazy"
-                  allow="autoplay; encrypted-media; picture-in-picture"
-                  allowFullScreen
-                />
+                <div className="pc-instagram-frame-wrap">
+                  <iframe
+                    className="pc-media-instagram"
+                    src={media.src}
+                    title={`Vídeo de ${name || 'Cliente'}`}
+                    loading="lazy"
+                    scrolling="no"
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    allowFullScreen
+                  />
+                  {!isInteractiveActive && (
+                    <button
+                      type="button"
+                      className="pc-instagram-touch-shield"
+                      onClick={() => onActivateMedia?.()}
+                      aria-label={`Interagir com o vídeo de ${name || 'Cliente'}`}
+                    >
+                      <span className="pc-instagram-touch-pill">Toque para interagir · Deslize para o lado</span>
+                    </button>
+                  )}
+                </div>
               ) : media.type === 'video' ? (
                 <video
                   className="pc-media-video"

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -14,14 +14,49 @@ import WhatsAppButton from './components/WhatsAppButton';
 import { useCars } from './hooks/useCars';
 import { useSettings } from './hooks/useSettings.jsx';
 
-import { Phone, MapPin, Instagram, Facebook, Mail, Calendar, Gauge, Zap, Cog } from 'lucide-react';
+import { Phone, MapPin, Instagram, Facebook, Mail, Calendar, Gauge, Zap, Cog, ChevronLeft, ChevronRight } from 'lucide-react';
 
 function App() {
   const [selectedBrand, setSelectedBrand] = useState('Todos');
   const [selectedCar, setSelectedCar] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSellerModalOpen, setIsSellerModalOpen] = useState(false);
+  const [activeCustomerIndex, setActiveCustomerIndex] = useState(0);
+  const [interactiveCustomerIndex, setInteractiveCustomerIndex] = useState(null);
+  const customerGridRef = useRef(null);
   const { cars: CARS, brands: BRANDS } = useCars();
+
+  const scrollToCustomer = (idx) => {
+    const grid = customerGridRef.current;
+    if (!grid) return;
+    const clamped = Math.max(0, Math.min(2, idx));
+    const card = grid.children[clamped];
+    if (!card) return;
+    const targetLeft = card.offsetLeft - (grid.clientWidth - card.offsetWidth) / 2;
+    grid.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    setActiveCustomerIndex(clamped);
+    setInteractiveCustomerIndex(null);
+  };
+
+  const handleCustomerScroll = () => {
+    const grid = customerGridRef.current;
+    if (!grid || !grid.children.length) return;
+    const gridCenter = grid.scrollLeft + grid.clientWidth / 2;
+    let closestIdx = 0;
+    let minDist = Infinity;
+    Array.from(grid.children).forEach((child, i) => {
+      const childCenter = child.offsetLeft + child.offsetWidth / 2;
+      const dist = Math.abs(childCenter - gridCenter);
+      if (dist < minDist) {
+        minDist = dist;
+        closestIdx = i;
+      }
+    });
+    if (closestIdx !== activeCustomerIndex) {
+      setActiveCustomerIndex(closestIdx);
+      setInteractiveCustomerIndex(null);
+    }
+  };
   const settings = useSettings();
   const whatsappNumber = settings.whatsapp_number || '5511995819077';
 
@@ -336,13 +371,18 @@ function App() {
               </h2>
             </div>
             
-            <div className="customer-grid" style={{ 
-              display: 'flex', 
-              flexWrap: 'wrap',
-              justifyContent: 'center', 
-              gap: '20px',
-              padding: '0 20px'
-            }}>
+            <div
+              ref={customerGridRef}
+              onScroll={handleCustomerScroll}
+              className="customer-grid"
+              style={{ 
+                display: 'flex', 
+                flexWrap: 'wrap',
+                justifyContent: 'center', 
+                gap: '20px',
+                padding: '0 20px'
+              }}
+            >
               <ProfileCard 
                 name={settings.cliente_1_nome || "Ricardo Santos"}
                 title={settings.cliente_1_titulo || "Proprietário de Range Rover Sport"}
@@ -353,6 +393,8 @@ function App() {
                 mediaType={settings.cliente_1_media_type || ""}
                 videoUrl={settings.cliente_1_video_url || ""}
                 instagramUrl={settings.cliente_1_instagram_url || ""}
+                isInteractiveActive={interactiveCustomerIndex === 0}
+                onActivateMedia={() => setInteractiveCustomerIndex(0)}
                 innerGradient="linear-gradient(145deg, #1a1a1a 0%, #d4af3722 100%)"
                 behindGlowColor="rgba(212, 175, 55, 0.3)"
                 className="testimonial-card"
@@ -367,6 +409,8 @@ function App() {
                 mediaType={settings.cliente_2_media_type || ""}
                 videoUrl={settings.cliente_2_video_url || ""}
                 instagramUrl={settings.cliente_2_instagram_url || ""}
+                isInteractiveActive={interactiveCustomerIndex === 1}
+                onActivateMedia={() => setInteractiveCustomerIndex(1)}
                 innerGradient="linear-gradient(145deg, #1a1a1a 0%, #d4af3722 100%)"
                 behindGlowColor="rgba(212, 175, 55, 0.3)"
                 className="testimonial-card"
@@ -381,10 +425,44 @@ function App() {
                 mediaType={settings.cliente_3_media_type || ""}
                 videoUrl={settings.cliente_3_video_url || ""}
                 instagramUrl={settings.cliente_3_instagram_url || ""}
+                isInteractiveActive={interactiveCustomerIndex === 2}
+                onActivateMedia={() => setInteractiveCustomerIndex(2)}
                 innerGradient="linear-gradient(145deg, #1a1a1a 0%, #d4af3722 100%)"
                 behindGlowColor="rgba(212, 175, 55, 0.3)"
                 className="testimonial-card"
               />
+            </div>
+
+            <div className="customer-carousel-controls" aria-label="Navegação dos vídeos de clientes">
+              <button
+                type="button"
+                className="customer-nav-btn"
+                onClick={() => scrollToCustomer(activeCustomerIndex - 1)}
+                disabled={activeCustomerIndex === 0}
+                aria-label="Vídeo anterior"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <div className="customer-dots">
+                {[0, 1, 2].map((idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`customer-dot ${activeCustomerIndex === idx ? 'active' : ''}`}
+                    onClick={() => scrollToCustomer(idx)}
+                    aria-label={`Ver cliente ${idx + 1}`}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                className="customer-nav-btn"
+                onClick={() => scrollToCustomer(activeCustomerIndex + 1)}
+                disabled={activeCustomerIndex === 2}
+                aria-label="Próximo vídeo"
+              >
+                <ChevronRight size={18} />
+              </button>
             </div>
           </div>
         </section>
