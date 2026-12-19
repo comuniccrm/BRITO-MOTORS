@@ -180,110 +180,102 @@ function App() {
         </section>
 
         {/* Inventory Section */}
-        <section id="estoque" className="section-padding">
+        <section id="estoque" className="section-padding inventory-section">
           <div className="container">
             <motion.div layout className="car-grid">
               <AnimatePresence mode="popLayout">
-                {filteredCars.map((car) => (
-                  <motion.div
-                    key={car.id}
-                    layout
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ duration: 0.4 }}
-                  >
-                    <div className="premium-card" style={{ height: '100%', display: 'flex', flexDirection: 'column', borderRadius: '12px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.05)', overflow: 'hidden' }}>
-                      <div 
-                        className="card-image-wrapper" 
-                        style={{ cursor: 'pointer', position: 'relative', height: '160px', flexShrink: 0, overflow: 'hidden' }}
-                        onClick={() => handleOpenModal(car)}
-                      >
-                        <div className="card-badge" style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 5, background: 'var(--primary-gold)', color: '#000', padding: '4px 12px', borderRadius: '20px', fontSize: '0.7rem', fontWeight: 700 }}>{car.year}</div>
-                        <img 
-                          src={car.image} 
-                          alt={car.name} 
-                          className="card-image" 
-                          loading="lazy"
-                          decoding="async"
-                          style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s ease', background: 'rgba(255,255,255,0.05)' }}
-                        />
-                      </div>
-                      <div 
-                        className="card-content" 
-                        style={{ padding: '15px', cursor: 'pointer', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
-                        onClick={() => handleOpenModal(car)}
-                      >
-                        <div>
-                          <div style={{ marginBottom: '15px' }}>
-                            <span className="card-brand" style={{ color: 'var(--primary-gold)', fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1px' }}>{car.brand}</span>
-                            <h3 className="card-title" style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 700, marginTop: '4px' }}>{car.name}</h3>
-                          </div>
-                          
-                          <div className="card-specs" style={{ display: 'flex', gap: '15px', marginBottom: '20px' }}>
-                          <div className="spec-item" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem' }}>
-                            <Gauge size={14} strokeWidth={1.5} />
-                            <span>{car.km} km</span>
-                          </div>
-                          <div className="spec-item" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem' }}>
-                            <Zap size={14} strokeWidth={1.5} />
-                            <span>{car.engine}</span>
-                          </div>
+                {filteredCars.map((car) => {
+                  const kmText = car.km ? (/km/i.test(car.km) ? car.km : `${car.km} km`) : '';
+                  return (
+                    <motion.div
+                      key={car.id}
+                      className="car-grid-item"
+                      layout
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      transition={{ duration: 0.4 }}
+                    >
+                      <div className="premium-card">
+                        <div
+                          className="card-image-wrapper"
+                          onClick={() => handleOpenModal(car)}
+                        >
+                          <div className="card-badge">{car.year}</div>
+                          <img
+                            src={car.image}
+                            alt={car.name}
+                            className="card-image"
+                            loading="lazy"
+                            decoding="async"
+                          />
                         </div>
-                      </div>
-                        
-                        <div className="card-footer" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-                          <div style={{ textAlign: 'center' }}>
-                            <span style={{ display: 'block', color: 'rgba(255,255,255,0.4)', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Valor</span>
-                            <p className="card-price" style={{ color: '#fff', fontSize: '1.4rem', fontWeight: 700, margin: '2px 0' }}>{car.price}</p>
+                        <div
+                          className="card-content"
+                          onClick={() => handleOpenModal(car)}
+                        >
+                          <div className="card-info">
+                            <div className="card-header">
+                              <span className="card-brand">{car.brand}</span>
+                              <h3 className="card-title">{car.name}</h3>
+                            </div>
+
+                            <div className="card-specs">
+                              {kmText && (
+                                <div className="spec-item">
+                                  <Gauge size={13} strokeWidth={1.5} />
+                                  <span>{kmText}</span>
+                                </div>
+                              )}
+                              {car.engine && (
+                                <div className="spec-item">
+                                  <Zap size={13} strokeWidth={1.5} />
+                                  <span>{car.engine}</span>
+                                </div>
+                              )}
+                            </div>
                           </div>
-                          
-                          <div style={{ width: '100%' }}>
-                            <MovingBorder 
-                              duration={4000} 
-                              rx="50px"
-                              color="var(--primary-gold)"
-                              background="#0A0A0A"
-                            >
-                              <button 
-                                className="card-button" 
-                                style={{ 
-                                  background: 'transparent',
-                                  border: 'none',
-                                  color: 'var(--primary-gold)',
-                                  display: 'flex', 
-                                  alignItems: 'center', 
-                                  justifyContent: 'center', 
-                                  gap: '8px',
-                                  width: '100%',
-                                  height: '44px',
-                                  fontWeight: 600,
-                                  cursor: 'pointer',
-                                  whiteSpace: 'nowrap'
-                                }}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  const message = `🚀 *Interesse em Veículo - Brito Motors* 🚀\n\n` +
-                                                 `Olá! Gostaria de mais informações e simular um financiamento para este veículo:\n\n` +
-                                                 `🚗 *Modelo:* ${car.name}\n` +
-                                                 `🏷️ *Marca:* ${car.brand}\n` +
-                                                 `📅 *Ano:* ${car.year}\n` +
-                                                 `🛣️ *Km:* ${car.km}\n` +
-                                                 `⚙️ *Motor:* ${car.engine}\n` +
-                                                 `💰 *Valor:* ${car.price}\n\n` +
-                                                 `Vi no site e aguardo seu retorno! ✨`;
-                                  window.open(whatsappNumber ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}` : `https://wa.me/5511995819077?text=${encodeURIComponent(message)}`, '_blank');
-                                }}
+
+                          <div className="card-footer">
+                            <div className="price-container">
+                              <span className="price-label">Valor</span>
+                              <p className="card-price">{car.price}</p>
+                            </div>
+
+                            <div className="card-cta-wrap">
+                              <MovingBorder
+                                duration={4000}
+                                rx="50px"
+                                color="var(--primary-gold)"
+                                background="#0A0A0A"
                               >
-                                SIMULAR AGORA
-                              </button>
-                            </MovingBorder>
+                                <button
+                                  type="button"
+                                  className="card-button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    const message = `🚀 *Interesse em Veículo - Brito Motors* 🚀\n\n` +
+                                                   `Olá! Gostaria de mais informações e simular um financiamento para este veículo:\n\n` +
+                                                   `🚗 *Modelo:* ${car.name}\n` +
+                                                   `🏷️ *Marca:* ${car.brand}\n` +
+                                                   `📅 *Ano:* ${car.year}\n` +
+                                                   `🛣️ *Km:* ${car.km}\n` +
+                                                   `⚙️ *Motor:* ${car.engine}\n` +
+                                                   `💰 *Valor:* ${car.price}\n\n` +
+                                                   `Vi no site e aguardo seu retorno! ✨`;
+                                    window.open(whatsappNumber ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}` : `https://wa.me/5511995819077?text=${encodeURIComponent(message)}`, '_blank');
+                                  }}
+                                >
+                                  SIMULAR AGORA
+                                </button>
+                              </MovingBorder>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </motion.div>
-                ))}
+                    </motion.div>
+                  );
+                })}
               </AnimatePresence>
             </motion.div>
           </div>
