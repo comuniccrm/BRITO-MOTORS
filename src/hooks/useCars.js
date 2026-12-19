@@ -11,7 +11,7 @@ export function useCars() {
     const fetchData = async () => {
       try {
         const [carsRes, brandsRes] = await Promise.all([
-          supabase.from('cars').select('*').eq('is_active', true).order('created_at', { ascending: false }),
+          supabase.from('cars').select('*').eq('is_active', true).order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
           supabase.from('brands').select('*').eq('is_active', true).order('name'),
         ]);
 
