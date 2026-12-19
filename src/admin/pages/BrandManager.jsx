@@ -61,13 +61,13 @@ export default function BrandManager() {
   };
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
-        <div>
-          <h1 style={{ color: '#fff', fontSize: '1.4rem', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase' }}>Marcas</h1>
-          <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem', marginTop: '4px' }}>{brands.length} marca{brands.length !== 1 ? 's' : ''}</p>
+    <div className="admin-page">
+      <div className="admin-header">
+        <div className="admin-header-title-wrap">
+          <h1>Marcas</h1>
+          <p className="admin-header-subtitle">{brands.length} marca{brands.length !== 1 ? 's' : ''} cadastrada{brands.length !== 1 ? 's' : ''}</p>
         </div>
-        <button onClick={openNew} style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#D4AF37', color: '#000', border: 'none', borderRadius: '8px', padding: '10px 20px', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer', textTransform: 'uppercase', letterSpacing: '1px', fontFamily: "'Montserrat', sans-serif" }}>
+        <button type="button" onClick={openNew} className="admin-btn-primary">
           <Plus size={16} /> Nova Marca
         </button>
       </div>

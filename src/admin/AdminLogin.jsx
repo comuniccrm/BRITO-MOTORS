@@ -1,3 +1,4 @@
+import './admin.css';
 import { useState } from 'react';
 import { useAuth } from './AuthContext';
 
@@ -33,20 +34,22 @@ export default function AdminLogin() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: '#050505',
+      background: 'radial-gradient(circle at top, rgba(212,175,55,0.1), transparent 45%), #070709',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      fontFamily: "'Montserrat', sans-serif"
+      padding: '20px',
+      fontFamily: "'Inter', 'Montserrat', sans-serif"
     }}>
       <div style={{
-        background: 'rgba(255,255,255,0.03)',
-        border: '1px solid rgba(212,175,55,0.2)',
-        borderRadius: '16px',
-        padding: '50px 40px',
+        background: 'rgba(14,14,18,0.92)',
+        border: '1px solid rgba(212,175,55,0.22)',
+        borderRadius: '18px',
+        padding: '44px 36px',
         width: '100%',
-        maxWidth: '400px',
-        backdropFilter: 'blur(10px)'
+        maxWidth: '410px',
+        backdropFilter: 'blur(16px)',
+        boxShadow: '0 24px 60px rgba(0,0,0,0.6)'
       }}>
         <div style={{ textAlign: 'center', marginBottom: '40px' }}>
           <h1 style={{ color: '#fff', fontSize: '1.8rem', fontWeight: 700, letterSpacing: '3px', textTransform: 'uppercase' }}>
@@ -116,24 +119,10 @@ export default function AdminLogin() {
           <button
             type="submit"
             disabled={loading}
-            style={{
-              width: '100%',
-              background: '#D4AF37',
-              color: '#000',
-              border: 'none',
-              borderRadius: '8px',
-              padding: '14px',
-              fontSize: '0.85rem',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '2px',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              opacity: loading ? 0.7 : 1,
-              transition: 'all 0.3s',
-              fontFamily: "'Montserrat', sans-serif"
-            }}
+            className="admin-btn-primary"
+            style={{ width: '100%', padding: '13px', fontSize: '0.88rem', textTransform: 'uppercase', letterSpacing: '1.5px' }}
           >
-            {loading ? 'Entrando...' : 'Entrar'}
+            {loading ? 'Entrando...' : 'Entrar no Painel'}
           </button>
         </form>
       </div>

@@ -1,78 +1,117 @@
-import React, { useState, useEffect } from 'react';
-import { Save, Upload, Trash2, Smartphone, Layout, Type, Image as ImageIcon, Video, Link2, ExternalLink } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  Save,
+  Upload,
+  Trash2,
+  Smartphone,
+  Layout,
+  Type,
+  Image as ImageIcon,
+  Video,
+  Link2,
+  ExternalLink,
+  Check,
+  AlertCircle,
+  Sparkles,
+  Users,
+  MapPin,
+  Loader2,
+  Globe
+} from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { getInstagramEmbedUrl } from '../../lib/media';
+
+const DEFAULT_STATE = {
+  logo_url: '',
+  logo_url_mobile: '',
+  logo_size: '1.3',
+  logo_size_mobile: '0.7',
+  favicon_url: '',
+  hero_bg: '',
+  hero_text_1: '',
+  hero_text_1_size: '1',
+  hero_text_1_color: '#ddc131',
+  hero_text_2: '',
+  hero_text_2_size: '1',
+  hero_text_2_color: '#ffffff',
+  hero_text_3: '',
+  hero_text_3_size: '1.1',
+  hero_text_3_color: '#dabb4e',
+  banner_url_mobile: '',
+  whatsapp_number: '',
+  primary_color: '#D4AF37',
+  footer_text: '',
+  cliente_1_foto: '',
+  cliente_1_media_type: 'foto',
+  cliente_1_video_url: '',
+  cliente_1_instagram_url: '',
+  cliente_1_nome: '',
+  cliente_1_titulo: '',
+  cliente_2_foto: '',
+  cliente_2_media_type: 'foto',
+  cliente_2_video_url: '',
+  cliente_2_instagram_url: '',
+  cliente_2_nome: '',
+  cliente_2_titulo: '',
+  cliente_3_foto: '',
+  cliente_3_media_type: 'foto',
+  cliente_3_video_url: '',
+  cliente_3_instagram_url: '',
+  cliente_3_nome: '',
+  cliente_3_titulo: '',
+  contact_address: '',
+  contact_instagram: '',
+  contact_facebook: '',
+  contact_email: '',
+  map_iframe_url: ''
+};
+
+const TABS = [
+  { id: 'identidade', label: 'Identidade & Logos', Icon: Layout },
+  { id: 'hero', label: 'Banner & Textos', Icon: Sparkles },
+  { id: 'clientes', label: 'Clientes Satisfeitos', Icon: Users },
+  { id: 'contato', label: 'Contato & Mapa', Icon: MapPin },
+];
 
 const SiteSettings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingKey, setUploadingKey] = useState('');
-  const [settings, setSettings] = useState({
-    logo_url: '',
-    logo_url_mobile: '',
-    logo_size: '150',
-    logo_size_mobile: '100', // Initialize mobile size
-    hero_bg: '',
-    hero_text_1: '',
-    hero_text_1_size: '1',
-    hero_text_1_color: '#ffffff',
-    hero_text_2: '',
-    hero_text_2_size: '1',
-    hero_text_2_color: '#ffffff',
-    hero_text_3: '',
-    hero_text_3_size: '1',
-    hero_text_3_color: '#ffffff',
-    banner_url_mobile: '', // New field for mobile static banner
-    whatsapp_number: '',
-    primary_color: '#D4AF37',
-    footer_text: '',
-    cliente_1_foto: '',
-    cliente_1_media_type: 'foto',
-    cliente_1_video_url: '',
-    cliente_1_instagram_url: '',
-    cliente_1_nome: 'Ricardo Santos',
-    cliente_1_titulo: 'Proprietário de Range Rover Sport',
-    cliente_2_foto: '',
-    cliente_2_media_type: 'foto',
-    cliente_2_video_url: '',
-    cliente_2_instagram_url: '',
-    cliente_2_nome: 'Juliana Lima',
-    cliente_2_titulo: 'Proprietária de Porsche 911',
-    cliente_3_foto: '',
-    cliente_3_media_type: 'foto',
-    cliente_3_video_url: '',
-    cliente_3_instagram_url: '',
-    cliente_3_nome: 'Marcos Oliveira',
-    cliente_3_titulo: 'Proprietário de Mercedes G63',
-    contact_address: 'Av. das Nações Unidas, 12551 - SP',
-    contact_instagram: 'https://instagram.com',
-    contact_facebook: 'https://facebook.com',
-    contact_email: 'contato@britomotors.com.br',
-    map_iframe_url: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3656.0512270908!2d-46.6945890251!3d-23.6025134789!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94ce50cb680a6711%3A0x1c8b323c9603058a!2sAv.%20das%20Na%C3%A7%C3%B5es%20Unidas%2C%2012551%20-%20Brooklin%20Novo%2C%20S%C3%A3o%20Paulo%20-%20SP%2C%2004578-903!5e0!3m2!1spt-BR!2sbr!4v1710688000000!5m2!1spt-BR!2sbr'
-  });
+  const [activeSection, setActiveSection] = useState('identidade');
+  const [settings, setSettings] = useState(DEFAULT_STATE);
+  const [isDirty, setIsDirty] = useState(false);
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
 
   useEffect(() => {
     fetchSettings();
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
   }, []);
+
+  const showToast = (type, message) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ type, message });
+    toastTimerRef.current = setTimeout(() => setToast(null), 3200);
+  };
 
   const fetchSettings = async () => {
     try {
-      const { data, error } = await supabase
-        .from('site_settings')
-        .select('*');
-      
+      const { data, error } = await supabase.from('site_settings').select('*');
       if (error) throw error;
-      
+
       if (data && data.length > 0) {
-        // Create an object from the array of settings
         const settingsObj = {};
         data.forEach(item => {
-          settingsObj[item.key] = item.value;
+          settingsObj[item.key] = item.value ?? '';
         });
         setSettings(prev => ({ ...prev, ...settingsObj }));
       }
+      setIsDirty(false);
     } catch (error) {
       console.error('Error fetching settings:', error);
+      showToast('error', 'Não foi possível carregar as configurações.');
     } finally {
       setLoading(false);
     }
@@ -80,6 +119,7 @@ const SiteSettings = () => {
 
   const handleChange = (key, value) => {
     setSettings(prev => ({ ...prev, [key]: value }));
+    setIsDirty(true);
   };
 
   const handleFileUpload = async (e, key, options = {}) => {
@@ -110,12 +150,15 @@ const SiteSettings = () => {
         [key]: publicUrl,
         ...(options.extraUpdates || {})
       }));
+      setIsDirty(true);
+      showToast('success', options.isVideo ? 'Vídeo enviado! Clique em Salvar Alterações.' : 'Imagem enviada! Clique em Salvar Alterações.');
     } catch (error) {
       console.error('Error uploading file:', error);
-      alert(
+      showToast(
+        'error',
         options.isVideo
-          ? `Erro ao fazer upload do vídeo: ${error.message || 'verifique o tamanho/formato do arquivo (recomendado MP4 até 50MB).'}`
-          : `Erro ao fazer upload da imagem: ${error.message || 'tente novamente.'}`
+          ? `Erro ao enviar vídeo: ${error.message || 'use MP4 até 50MB.'}`
+          : `Erro ao enviar imagem: ${error.message || 'tente novamente.'}`
       );
     } finally {
       setSaving(false);
@@ -126,8 +169,6 @@ const SiteSettings = () => {
   const handleSave = async () => {
     try {
       setSaving(true);
-      
-      // Prepare settings for upsert
       const upsertData = Object.entries(settings).map(([key, value]) => ({
         key,
         value: value == null ? '' : String(value)
@@ -138,198 +179,382 @@ const SiteSettings = () => {
         .upsert(upsertData, { onConflict: 'key' });
 
       if (error) throw error;
-      alert('Configurações salvas com sucesso!');
+      setIsDirty(false);
+      showToast('success', 'Configurações salvas e publicadas no site!');
     } catch (error) {
       console.error('Error saving settings:', error);
-      alert('Erro ao salvar configurações');
+      showToast('error', `Erro ao salvar: ${error.message || 'tente novamente.'}`);
     } finally {
       setSaving(false);
     }
   };
 
-  if (loading) return <div className="admin-loading">Carregando...</div>;
-
-  const sectionStyle = {
-    background: 'rgba(255,255,255,0.03)',
-    padding: '24px',
-    borderRadius: '12px',
-    marginBottom: '24px',
-    border: '1px solid rgba(255,255,255,0.05)'
-  };
-
-  const labelStyle = {
-    display: 'block',
-    marginBottom: '8px',
-    fontSize: '0.875rem',
-    fontWeight: '500',
-    color: '#9ca3af'
-  };
-
-  const inputStyle = {
-    width: '100%',
-    padding: '10px 12px',
-    background: '#0a0a0a',
-    border: '1px solid rgba(255,255,255,0.1)',
-    borderRadius: '8px',
-    color: 'white',
-    fontSize: '0.95rem',
-    outline: 'none',
-    transition: 'border-color 0.2s'
-  };
+  if (loading) {
+    return (
+      <div className="admin-loading">
+        <Loader2 size={20} style={{ animation: 'spin 1s linear infinite' }} />
+        <span>Carregando configurações...</span>
+        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      </div>
+    );
+  }
 
   return (
     <div className="admin-page">
+      {/* Sticky Top Action Bar */}
       <div className="admin-header">
-        <h1>Configurações do Site</h1>
-        <button 
-          className="admin-btn-primary" 
-          onClick={handleSave}
-          disabled={saving}
-        >
-          <Save size={20} />
-          {saving ? 'Salvando...' : 'Salvar Alterações'}
-        </button>
+        <div className="admin-header-title-wrap">
+          <h1>Configurações do Site</h1>
+          <p className="admin-header-subtitle">Personalize identidade visual, banner, depoimentos e canais de contato</p>
+        </div>
+
+        <div className="admin-header-actions">
+          {isDirty ? (
+            <span className="adm-status-pill dirty">
+              <AlertCircle size={13} /> Alterações não salvas
+            </span>
+          ) : (
+            <span className="adm-status-pill saved">
+              <Check size={13} /> Tudo salvo
+            </span>
+          )}
+          <button
+            type="button"
+            className="admin-btn-primary"
+            onClick={handleSave}
+            disabled={saving}
+          >
+            {saving ? <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} /> : <Save size={16} />}
+            <span>{saving ? 'Salvando...' : 'Salvar Alterações'}</span>
+          </button>
+        </div>
       </div>
 
-      <div className="admin-grid" style={{ gridTemplateColumns: '1fr' }}>
-        {/* Logos Section */}
-        <div style={sectionStyle}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
-            <Layout className="text-primary-gold" size={24} />
-            <h2 style={{ margin: 0, fontSize: '1.25rem' }}>Logotipos e Identidade</h2>
-          </div>
-          
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
-            <div>
-              <label style={labelStyle}>Logo Principal (Desktop)</label>
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <input value={settings.logo_url || ''} readOnly style={inputStyle} />
-                <label className="admin-btn-secondary" style={{ cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                  <Upload size={18} />
-                  Upload
-                  <input type="file" hidden onChange={e => handleFileUpload(e, 'logo_url')} />
-                </label>
-              </div>
-              <div style={{ marginTop: '10px' }}>
-                <label style={labelStyle}>Tamanho da Logo (px)</label>
-                <input type="number" value={settings.logo_size || '150'} onChange={e => handleChange('logo_size', e.target.value)} style={inputStyle} />
-              </div>
-            </div>
+      {/* Section Navigation Tabs */}
+      <div className="adm-tabs" role="tablist" aria-label="Seções de configuração">
+        {TABS.map(({ id, label, Icon }) => (
+          <button
+            type="button"
+            key={id}
+            role="tab"
+            aria-selected={activeSection === id}
+            onClick={() => setActiveSection(id)}
+            className={`adm-tab ${activeSection === id ? 'active' : ''}`}
+          >
+            <Icon size={15} />
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
 
-            <div>
-              <label style={labelStyle}>Logo Mobile (Específico Celular)</label>
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <input value={settings.logo_url_mobile || ''} readOnly style={inputStyle} />
-                <label className="admin-btn-secondary" style={{ cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                  <Smartphone size={18} />
-                  Upload
-                  <input type="file" hidden onChange={e => handleFileUpload(e, 'logo_url_mobile')} />
-                </label>
-              </div>
-              <div style={{ marginTop: '10px' }}>
-                <label style={labelStyle}>Tamanho Logo Celular (px)</label>
-                <input type="number" value={settings.logo_size_mobile || '100'} onChange={e => handleChange('logo_size_mobile', e.target.value)} style={inputStyle} />
+      {/* TAB 1: IDENTIDADE & LOGOS */}
+      {activeSection === 'identidade' && (
+        <>
+          <div className="adm-card">
+            <div className="adm-card-head">
+              <div className="adm-card-icon"><Layout size={20} /></div>
+              <div>
+                <h2 className="adm-card-title">Logotipos e Favicon</h2>
+                <p className="adm-card-desc">Envie suas logos em PNG transparente para melhor acabamento no tema escuro.</p>
               </div>
             </div>
 
-            <div>
-              <label style={labelStyle}>Favicon (Ícone da Aba do Navegador)</label>
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <input value={settings.favicon_url || ''} readOnly style={inputStyle} placeholder="16x16 / 32x32" />
-                <label className="admin-btn-secondary" style={{ cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                  <Upload size={18} />
-                  Upload
-                  <input type="file" hidden onChange={e => handleFileUpload(e, 'favicon_url')} />
-                </label>
+            <div className="adm-grid-3">
+              {/* Desktop Logo */}
+              <div className="adm-upload-box">
+                <label className="adm-label" style={{ marginBottom: 0 }}>Logo Principal (Desktop)</label>
+                <div className="adm-preview-frame">
+                  {settings.logo_url ? (
+                    <img src={settings.logo_url} alt="Logo Desktop" />
+                  ) : (
+                    <span className="adm-preview-empty"><ImageIcon size={16} /> Sem logo</span>
+                  )}
+                </div>
+                <div className="adm-input-row">
+                  <input
+                    className="adm-input"
+                    value={settings.logo_url || ''}
+                    onChange={e => handleChange('logo_url', e.target.value)}
+                    placeholder="URL da logo..."
+                  />
+                  <label className="admin-btn-secondary" style={{ cursor: saving ? 'not-allowed' : 'pointer' }}>
+                    <Upload size={15} />
+                    <span>{uploadingKey === 'logo_url' ? '...' : 'Enviar'}</span>
+                    <input type="file" accept="image/*" hidden disabled={saving} onChange={e => handleFileUpload(e, 'logo_url')} />
+                  </label>
+                </div>
+                <div className="adm-field">
+                  <label className="adm-label">Escala da logo no desktop</label>
+                  <div className="adm-scale-row">
+                    <input
+                      type="range"
+                      min="0.5"
+                      max="2.2"
+                      step="0.05"
+                      className="adm-range"
+                      value={settings.logo_size || '1.3'}
+                      onChange={e => handleChange('logo_size', e.target.value)}
+                    />
+                    <span className="adm-scale-badge">{Number(settings.logo_size || 1).toFixed(2)}x</span>
+                  </div>
+                </div>
               </div>
-              {settings.favicon_url && <img src={settings.favicon_url} alt="Favicon Preview" style={{ width: '32px', height: '32px', objectFit: 'contain', marginTop: '10px', background: '#ccc', padding: '2px', borderRadius: '4px' }} />}
+
+              {/* Mobile Logo */}
+              <div className="adm-upload-box">
+                <label className="adm-label" style={{ marginBottom: 0 }}>Logo Mobile (Celular)</label>
+                <div className="adm-preview-frame">
+                  {settings.logo_url_mobile ? (
+                    <img src={settings.logo_url_mobile} alt="Logo Mobile" />
+                  ) : (
+                    <span className="adm-preview-empty"><Smartphone size={16} /> Sem logo mobile</span>
+                  )}
+                </div>
+                <div className="adm-input-row">
+                  <input
+                    className="adm-input"
+                    value={settings.logo_url_mobile || ''}
+                    onChange={e => handleChange('logo_url_mobile', e.target.value)}
+                    placeholder="URL da logo..."
+                  />
+                  <label className="admin-btn-secondary" style={{ cursor: saving ? 'not-allowed' : 'pointer' }}>
+                    <Upload size={15} />
+                    <span>{uploadingKey === 'logo_url_mobile' ? '...' : 'Enviar'}</span>
+                    <input type="file" accept="image/*" hidden disabled={saving} onChange={e => handleFileUpload(e, 'logo_url_mobile')} />
+                  </label>
+                </div>
+                <div className="adm-field">
+                  <label className="adm-label">Escala da logo no celular</label>
+                  <div className="adm-scale-row">
+                    <input
+                      type="range"
+                      min="0.4"
+                      max="1.8"
+                      step="0.05"
+                      className="adm-range"
+                      value={settings.logo_size_mobile || '0.7'}
+                      onChange={e => handleChange('logo_size_mobile', e.target.value)}
+                    />
+                    <span className="adm-scale-badge">{Number(settings.logo_size_mobile || 0.7).toFixed(2)}x</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Favicon */}
+              <div className="adm-upload-box">
+                <label className="adm-label" style={{ marginBottom: 0 }}>Favicon (Ícone da Aba)</label>
+                <div className="adm-preview-frame">
+                  {settings.favicon_url ? (
+                    <img src={settings.favicon_url} alt="Favicon" style={{ maxWidth: '64px', maxHeight: '64px' }} />
+                  ) : (
+                    <span className="adm-preview-empty"><Globe size={16} /> Sem ícone</span>
+                  )}
+                </div>
+                <div className="adm-input-row">
+                  <input
+                    className="adm-input"
+                    value={settings.favicon_url || ''}
+                    onChange={e => handleChange('favicon_url', e.target.value)}
+                    placeholder="URL do favicon..."
+                  />
+                  <label className="admin-btn-secondary" style={{ cursor: saving ? 'not-allowed' : 'pointer' }}>
+                    <Upload size={15} />
+                    <span>{uploadingKey === 'favicon_url' ? '...' : 'Enviar'}</span>
+                    <input type="file" accept="image/*" hidden disabled={saving} onChange={e => handleFileUpload(e, 'favicon_url')} />
+                  </label>
+                </div>
+                <p className="adm-hint">Recomendado: imagem quadrada (PNG 64×64 ou 128×128). Também usada nos vídeos do Instagram.</p>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Hero Section */}
-        <div style={sectionStyle}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
-            <Type className="text-primary-gold" size={24} />
-            <h2 style={{ margin: 0, fontSize: '1.25rem' }}>Banner Hero e Textos Dinâmicos</h2>
-          </div>
+          <div className="adm-card">
+            <div className="adm-card-head">
+              <div className="adm-card-icon"><Sparkles size={20} /></div>
+              <div>
+                <h2 className="adm-card-title">Cor Principal e Nome do Site</h2>
+                <p className="adm-card-desc">Define o dourado/destaque utilizado nos botões, detalhes e painel.</p>
+              </div>
+            </div>
 
-          <div style={{ marginBottom: '20px' }}>
-            <label style={labelStyle}>Fundo do Hero (Backup)</label>
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <input value={settings.hero_bg || ''} readOnly style={inputStyle} />
-              <label className="admin-btn-secondary" style={{ cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                <Upload size={18} />
-                Upload
-                <input type="file" hidden onChange={e => handleFileUpload(e, 'hero_bg')} />
-              </label>
-            </div>
-            {settings.banner_url_mobile && <img src={settings.banner_url_mobile} alt="mobile banner" style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '8px', marginTop: '12px' }} />}
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 120px', gap: '12px', alignItems: 'end' }}>
-            <div>
-              <label style={labelStyle}>Texto Alternado 1 (Blur Effect)</label>
-              <input value={settings.hero_text_1 || ''} onChange={e => handleChange('hero_text_1', e.target.value)} placeholder="Frase 1" style={inputStyle} />
-            </div>
-            <div>
-              <label style={labelStyle}>Tamanho (Título)</label>
-              <input type="number" step="0.1" value={settings.hero_text_1_size || '1'} onChange={e => handleChange('hero_text_1_size', e.target.value)} style={inputStyle} />
-            </div>
-            <div>
-              <label style={labelStyle}>Cor</label>
-              <input type="color" value={settings.hero_text_1_color || '#ffffff'} onChange={e => handleChange('hero_text_1_color', e.target.value)} style={{ ...inputStyle, padding: '2px', height: '38px' }} />
+            <div className="adm-grid-2">
+              <div className="adm-field">
+                <label className="adm-label">Nome da Loja</label>
+                <input
+                  className="adm-input"
+                  value={settings.site_name || ''}
+                  onChange={e => handleChange('site_name', e.target.value)}
+                  placeholder="Ex: Brito Motors"
+                />
+              </div>
+              <div className="adm-field">
+                <label className="adm-label">Cor de Destaque</label>
+                <div className="adm-color-picker">
+                  <input
+                    type="color"
+                    value={settings.primary_color || '#D4AF37'}
+                    onChange={e => handleChange('primary_color', e.target.value)}
+                  />
+                  <span className="adm-color-hex">{settings.primary_color || '#D4AF37'}</span>
+                </div>
+              </div>
             </div>
           </div>
+        </>
+      )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 120px', gap: '12px', alignItems: 'end', marginTop: '16px' }}>
-            <div>
-              <label style={labelStyle}>Texto Alternado 2 (Blur Effect)</label>
-              <input value={settings.hero_text_2 || ''} onChange={e => handleChange('hero_text_2', e.target.value)} placeholder="Frase 2" style={inputStyle} />
+      {/* TAB 2: BANNER & TEXTOS */}
+      {activeSection === 'hero' && (
+        <>
+          <div className="adm-card">
+            <div className="adm-card-head">
+              <div className="adm-card-icon"><ImageIcon size={20} /></div>
+              <div>
+                <h2 className="adm-card-title">Fundos do Banner Principal (Hero)</h2>
+                <p className="adm-card-desc">Configure uma imagem para desktop e outra específica para celular (opcional).</p>
+              </div>
             </div>
-            <div>
-              <label style={labelStyle}>Tamanho</label>
-              <input type="number" step="0.1" value={settings.hero_text_2_size || '1'} onChange={e => handleChange('hero_text_2_size', e.target.value)} style={inputStyle} />
-            </div>
-            <div>
-              <label style={labelStyle}>Cor</label>
-              <input type="color" value={settings.hero_text_2_color || '#ffffff'} onChange={e => handleChange('hero_text_2_color', e.target.value)} style={{ ...inputStyle, padding: '2px', height: '38px' }} />
+
+            <div className="adm-grid-2">
+              <div className="adm-upload-box">
+                <label className="adm-label" style={{ marginBottom: 0 }}>Banner Desktop</label>
+                <div className="adm-preview-frame banner">
+                  {settings.hero_bg ? (
+                    <img src={settings.hero_bg} alt="Banner Desktop" />
+                  ) : (
+                    <span className="adm-preview-empty"><ImageIcon size={18} /> Nenhuma imagem definida</span>
+                  )}
+                </div>
+                <div className="adm-input-row">
+                  <input
+                    className="adm-input"
+                    value={settings.hero_bg || ''}
+                    onChange={e => handleChange('hero_bg', e.target.value)}
+                    placeholder="URL da imagem..."
+                  />
+                  <label className="admin-btn-secondary" style={{ cursor: saving ? 'not-allowed' : 'pointer' }}>
+                    <Upload size={15} />
+                    <span>{uploadingKey === 'hero_bg' ? '...' : 'Upload'}</span>
+                    <input type="file" accept="image/*" hidden disabled={saving} onChange={e => handleFileUpload(e, 'hero_bg')} />
+                  </label>
+                </div>
+              </div>
+
+              <div className="adm-upload-box">
+                <label className="adm-label" style={{ marginBottom: 0 }}>Banner Mobile (Celular)</label>
+                <div className="adm-preview-frame banner">
+                  {settings.banner_url_mobile ? (
+                    <img src={settings.banner_url_mobile} alt="Banner Mobile" />
+                  ) : (
+                    <span className="adm-preview-empty"><Smartphone size={18} /> Usando banner desktop</span>
+                  )}
+                </div>
+                <div className="adm-input-row">
+                  <input
+                    className="adm-input"
+                    value={settings.banner_url_mobile || ''}
+                    onChange={e => handleChange('banner_url_mobile', e.target.value)}
+                    placeholder="URL do banner mobile..."
+                  />
+                  <label className="admin-btn-secondary" style={{ cursor: saving ? 'not-allowed' : 'pointer' }}>
+                    <Upload size={15} />
+                    <span>{uploadingKey === 'banner_url_mobile' ? '...' : 'Upload'}</span>
+                    <input type="file" accept="image/*" hidden disabled={saving} onChange={e => handleFileUpload(e, 'banner_url_mobile')} />
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 120px', gap: '12px', alignItems: 'end', marginTop: '16px' }}>
-            <div>
-              <label style={labelStyle}>Texto Alternado 3 (Blur Effect)</label>
-              <input value={settings.hero_text_3 || ''} onChange={e => handleChange('hero_text_3', e.target.value)} placeholder="Frase 3" style={inputStyle} />
+          <div className="adm-card">
+            <div className="adm-card-head">
+              <div className="adm-card-icon"><Type size={20} /></div>
+              <div>
+                <h2 className="adm-card-title">Frases Dinâmicas do Banner</h2>
+                <p className="adm-card-desc">Essas palavras se alternam automaticamente com efeito animado sobre a capa.</p>
+              </div>
             </div>
-            <div>
-              <label style={labelStyle}>Tamanho</label>
-              <input type="number" step="0.1" value={settings.hero_text_3_size || '1'} onChange={e => handleChange('hero_text_3_size', e.target.value)} style={inputStyle} />
-            </div>
-            <div>
-              <label style={labelStyle}>Cor</label>
-              <input type="color" value={settings.hero_text_3_color || '#ffffff'} onChange={e => handleChange('hero_text_3_color', e.target.value)} style={{ ...inputStyle, padding: '2px', height: '38px' }} />
-            </div>
-          </div>
 
-          <div style={{ gridColumn: '1 / -1', marginTop: '20px' }}>
-            <label style={labelStyle}>Banner do Hero (Celular - Estático)</label>
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <input value={settings.banner_url_mobile || ''} readOnly style={inputStyle} />
-              <label className="admin-btn-secondary" style={{ cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                <Upload size={18} />
-                Upload Banner Mobile
-                <input type="file" hidden onChange={e => handleFileUpload(e, 'banner_url_mobile')} />
-              </label>
+            {/* Live Preview */}
+            <div className="adm-hero-live-preview">
+              {settings.hero_bg && (
+                <div className="adm-hero-live-bg" style={{ backgroundImage: `url(${settings.hero_bg})` }} />
+              )}
+              {[1, 2, 3].map(n => {
+                const txt = settings[`hero_text_${n}`];
+                if (!txt) return null;
+                return (
+                  <span
+                    key={n}
+                    className="adm-hero-live-word"
+                    style={{
+                      color: settings[`hero_text_${n}_color`] || '#fff',
+                      fontSize: `${Math.min(1.9, Math.max(0.95, Number(settings[`hero_text_${n}_size`] || 1) * 1.4))}rem`
+                    }}
+                  >
+                    {txt}
+                  </span>
+                );
+              })}
+              {!settings.hero_text_1 && !settings.hero_text_2 && !settings.hero_text_3 && (
+                <span className="adm-preview-empty" style={{ position: 'relative', zIndex: 2 }}>
+                  Digite uma frase abaixo para pré-visualizar
+                </span>
+              )}
             </div>
-          </div>
-        </div>
 
-        {/* Clientes Satisfeitos Section */}
-        <div style={sectionStyle}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
-            <Layout className="text-primary-gold" size={24} />
-            <h2 style={{ margin: 0, fontSize: '1.25rem' }}>Clientes Satisfeitos</h2>
+            {[1, 2, 3].map(n => (
+              <div key={n} className="adm-phrase-row">
+                <div className="adm-field">
+                  <label className="adm-label">Frase {n}</label>
+                  <input
+                    className="adm-input"
+                    value={settings[`hero_text_${n}`] || ''}
+                    onChange={e => handleChange(`hero_text_${n}`, e.target.value)}
+                    placeholder={`Ex: ${n === 1 ? 'QUALIDADE' : n === 2 ? 'PROCEDÊNCIA' : 'PREÇO JUSTO'}`}
+                  />
+                </div>
+                <div className="adm-field">
+                  <label className="adm-label">Escala</label>
+                  <div className="adm-scale-row">
+                    <input
+                      type="range"
+                      min="0.6"
+                      max="1.6"
+                      step="0.05"
+                      className="adm-range"
+                      value={settings[`hero_text_${n}_size`] || '1'}
+                      onChange={e => handleChange(`hero_text_${n}_size`, e.target.value)}
+                    />
+                    <span className="adm-scale-badge">{Number(settings[`hero_text_${n}_size`] || 1).toFixed(1)}x</span>
+                  </div>
+                </div>
+                <div className="adm-field">
+                  <label className="adm-label">Cor</label>
+                  <div className="adm-color-picker">
+                    <input
+                      type="color"
+                      value={settings[`hero_text_${n}_color`] || '#ffffff'}
+                      onChange={e => handleChange(`hero_text_${n}_color`, e.target.value)}
+                    />
+                    <span className="adm-color-hex">{settings[`hero_text_${n}_color`] || '#FFFFFF'}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* TAB 3: CLIENTES SATISFEITOS */}
+      {activeSection === 'clientes' && (
+        <div className="adm-card">
+          <div className="adm-card-head">
+            <div className="adm-card-icon"><Users size={20} /></div>
+            <div>
+              <h2 className="adm-card-title">Clientes Satisfeitos</h2>
+              <p className="adm-card-desc">Exiba fotos, vídeos enviados direto para o site ou Reels do Instagram nos 3 cards de destaque.</p>
+            </div>
           </div>
 
           {[1, 2, 3].map(num => {
@@ -341,91 +566,97 @@ const SiteSettings = () => {
             const isUploadingPhoto = uploadingKey === `cliente_${num}_foto`;
 
             return (
-              <div key={num} style={{ marginBottom: '20px', padding: '15px', backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '15px' }}>
-                  <h3 style={{ fontSize: '1rem', color: 'var(--primary-gold)', margin: 0 }}>Cliente {num}</h3>
-                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              <div key={num} className="adm-client-card">
+                <div className="adm-client-card-head">
+                  <div className="adm-client-badge">
+                    <span className="adm-client-num">{num}</span>
+                    <span>Cliente {num}</span>
+                  </div>
+
+                  <div className="adm-segmented">
                     {[
                       { id: 'foto', label: 'Foto', Icon: ImageIcon },
                       { id: 'video', label: 'Vídeo (Upload)', Icon: Video },
                       { id: 'instagram', label: 'Instagram', Icon: Link2 },
-                    ].map(({ id, label, Icon }) => {
-                      const active = mediaType === id;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          onClick={() => handleChange(`cliente_${num}_media_type`, id)}
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                            padding: '6px 12px',
-                            borderRadius: '6px',
-                            border: active ? '1px solid #D4AF37' : '1px solid rgba(255,255,255,0.1)',
-                            background: active ? 'rgba(212,175,55,0.18)' : 'rgba(255,255,255,0.03)',
-                            color: active ? '#D4AF37' : 'rgba(255,255,255,0.6)',
-                            fontSize: '0.78rem',
-                            fontWeight: active ? 600 : 400,
-                            cursor: 'pointer'
-                          }}
-                        >
-                          <Icon size={14} /> {label}
-                        </button>
-                      );
-                    })}
+                    ].map(({ id, label, Icon }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => handleChange(`cliente_${num}_media_type`, id)}
+                        className={`adm-segment-btn ${mediaType === id ? 'active' : ''}`}
+                      >
+                        <Icon size={14} />
+                        <span>{label}</span>
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '15px', marginBottom: '15px' }}>
-                  <div>
-                    <label style={labelStyle}>Nome</label>
-                    <input value={settings[`cliente_${num}_nome`] || ''} onChange={e => handleChange(`cliente_${num}_nome`, e.target.value)} style={inputStyle} />
+                <div className="adm-grid-2" style={{ marginBottom: '16px' }}>
+                  <div className="adm-field">
+                    <label className="adm-label">Nome (opcional)</label>
+                    <input
+                      className="adm-input"
+                      value={settings[`cliente_${num}_nome`] || ''}
+                      onChange={e => handleChange(`cliente_${num}_nome`, e.target.value)}
+                      placeholder="Ex: João Silva"
+                    />
                   </div>
-                  <div>
-                    <label style={labelStyle}>Título / Descrição</label>
-                    <input value={settings[`cliente_${num}_titulo`] || ''} onChange={e => handleChange(`cliente_${num}_titulo`, e.target.value)} style={inputStyle} />
+                  <div className="adm-field">
+                    <label className="adm-label">Título / Veículo (opcional)</label>
+                    <input
+                      className="adm-input"
+                      value={settings[`cliente_${num}_titulo`] || ''}
+                      onChange={e => handleChange(`cliente_${num}_titulo`, e.target.value)}
+                      placeholder="Ex: Proprietário de Hilux SW4"
+                    />
                   </div>
                 </div>
 
                 {/* Foto / Capa */}
-                <div style={{ marginBottom: mediaType === 'foto' ? '6px' : '15px' }}>
-                  <label style={labelStyle}>
-                    {mediaType === 'video' ? 'Foto de Capa do Vídeo (opcional)' : 'Foto do Cliente'}
+                <div className="adm-field">
+                  <label className="adm-label">
+                    {mediaType === 'video' ? 'Foto de Capa do Vídeo (opcional)' : mediaType === 'instagram' ? 'Foto Reserva (opcional)' : 'Foto do Cliente'}
                   </label>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                     {settings[`cliente_${num}_foto`] && (
-                      <img 
-                        src={settings[`cliente_${num}_foto`]} 
-                        alt={`Cliente ${num} Preview`} 
-                        style={{ width: '50px', height: '50px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--primary-gold)' }} 
+                      <img
+                        src={settings[`cliente_${num}_foto`]}
+                        alt={`Cliente ${num}`}
+                        style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--adm-gold)', flexShrink: 0 }}
                       />
                     )}
-                    <div style={{ flex: 1 }}>
-                      <input value={settings[`cliente_${num}_foto`] || ''} onChange={e => handleChange(`cliente_${num}_foto`, e.target.value)} placeholder="URL da imagem ou faça upload" style={{...inputStyle, marginBottom: 0}} />
+                    <div style={{ flex: 1, minWidth: '200px' }}>
+                      <input
+                        className="adm-input"
+                        value={settings[`cliente_${num}_foto`] || ''}
+                        onChange={e => handleChange(`cliente_${num}_foto`, e.target.value)}
+                        placeholder="URL da imagem ou faça upload"
+                      />
                     </div>
-                    <label className="admin-btn-secondary" style={{ cursor: 'pointer', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '5px', padding: '8px 15px' }}>
-                      <Upload size={18} /> {isUploadingPhoto ? 'Enviando...' : 'Upload'}
+                    <label className="admin-btn-secondary" style={{ cursor: saving ? 'not-allowed' : 'pointer' }}>
+                      <Upload size={15} />
+                      <span>{isUploadingPhoto ? 'Enviando...' : 'Upload Foto'}</span>
                       <input type="file" accept="image/*" hidden disabled={saving} onChange={e => handleFileUpload(e, `cliente_${num}_foto`)} />
                     </label>
                   </div>
                 </div>
 
-                {/* Upload / URL de Vídeo */}
+                {/* Vídeo Upload */}
                 {mediaType === 'video' && (
-                  <div style={{ marginTop: '12px', padding: '14px', borderRadius: '8px', background: 'rgba(212,175,55,0.04)', border: '1px solid rgba(212,175,55,0.18)' }}>
-                    <label style={labelStyle}>Vídeo do Cliente (MP4, WebM ou MOV)</label>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                      <div style={{ flex: 1, minWidth: '220px' }}>
-                        <input
-                          value={videoUrl}
-                          onChange={e => handleChange(`cliente_${num}_video_url`, e.target.value)}
-                          placeholder="Faça upload do vídeo ou cole o link direto (.mp4)"
-                          style={{ ...inputStyle, marginBottom: 0 }}
-                        />
-                      </div>
-                      <label className="admin-btn-secondary" style={{ cursor: saving ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 15px' }}>
-                        <Upload size={18} /> {isUploadingVideo ? 'Enviando vídeo...' : 'Upload Vídeo'}
+                  <div className="adm-media-panel">
+                    <label className="adm-label">Vídeo do Cliente (MP4, WebM ou MOV)</label>
+                    <div className="adm-input-row" style={{ flexWrap: 'wrap' }}>
+                      <input
+                        className="adm-input"
+                        value={videoUrl}
+                        onChange={e => handleChange(`cliente_${num}_video_url`, e.target.value)}
+                        placeholder="Faça upload do vídeo ou cole o link direto (.mp4)"
+                        style={{ minWidth: '220px' }}
+                      />
+                      <label className="admin-btn-secondary" style={{ cursor: saving ? 'not-allowed' : 'pointer' }}>
+                        <Upload size={15} />
+                        <span>{isUploadingVideo ? 'Enviando...' : 'Upload Vídeo'}</span>
                         <input
                           type="file"
                           accept="video/*"
@@ -443,15 +674,15 @@ const SiteSettings = () => {
                         <button
                           type="button"
                           onClick={() => handleChange(`cliente_${num}_video_url`, '')}
+                          className="admin-btn-danger"
                           title="Remover vídeo"
-                          style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', color: '#ff6b6b', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={15} />
                         </button>
                       )}
                     </div>
                     {videoUrl && (
-                      <div style={{ marginTop: '12px', maxWidth: '240px', borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.12)', background: '#000' }}>
+                      <div style={{ marginTop: '14px', maxWidth: '220px', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--adm-border-strong)', background: '#000' }}>
                         <video
                           src={videoUrl}
                           poster={settings[`cliente_${num}_foto`] || undefined}
@@ -459,29 +690,26 @@ const SiteSettings = () => {
                           playsInline
                           muted
                           preload="metadata"
-                          style={{ width: '100%', display: 'block', maxHeight: '320px', objectFit: 'cover' }}
+                          style={{ width: '100%', display: 'block', aspectRatio: '9 / 16', objectFit: 'cover' }}
                         />
                       </div>
                     )}
-                    <p style={{ margin: '8px 0 0', fontSize: '0.75rem', color: '#888' }}>
-                      Clique em <strong>Salvar Alterações</strong> no topo para publicar no site.
-                    </p>
+                    <p className="adm-hint">Lembre-se de clicar em <strong>Salvar Alterações</strong> no topo para publicar no site.</p>
                   </div>
                 )}
 
-                {/* Link do Instagram */}
+                {/* Instagram */}
                 {mediaType === 'instagram' && (
-                  <div style={{ marginTop: '12px', padding: '14px', borderRadius: '8px', background: 'rgba(212,175,55,0.04)', border: '1px solid rgba(212,175,55,0.18)' }}>
-                    <label style={labelStyle}>Link do Vídeo no Instagram (Reel, Post ou TV)</label>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                      <div style={{ flex: 1, minWidth: '220px' }}>
-                        <input
-                          value={instagramUrl}
-                          onChange={e => handleChange(`cliente_${num}_instagram_url`, e.target.value)}
-                          placeholder="https://www.instagram.com/reel/CODIGO/"
-                          style={{ ...inputStyle, marginBottom: 0 }}
-                        />
-                      </div>
+                  <div className="adm-media-panel">
+                    <label className="adm-label">Link do Vídeo no Instagram (Reel, Post ou TV)</label>
+                    <div className="adm-input-row" style={{ flexWrap: 'wrap' }}>
+                      <input
+                        className="adm-input"
+                        value={instagramUrl}
+                        onChange={e => handleChange(`cliente_${num}_instagram_url`, e.target.value)}
+                        placeholder="https://www.instagram.com/reel/CODIGO/"
+                        style={{ minWidth: '220px' }}
+                      />
                       {instagramUrl && (
                         <>
                           <a
@@ -489,39 +717,40 @@ const SiteSettings = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="admin-btn-secondary"
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 12px', textDecoration: 'none', whiteSpace: 'nowrap' }}
                           >
-                            <ExternalLink size={16} /> Abrir
+                            <ExternalLink size={15} /> Abrir
                           </a>
                           <button
                             type="button"
                             onClick={() => handleChange(`cliente_${num}_instagram_url`, '')}
+                            className="admin-btn-danger"
                             title="Remover link"
-                            style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', color: '#ff6b6b', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
                           >
-                            <Trash2 size={16} />
+                            <Trash2 size={15} />
                           </button>
                         </>
                       )}
                     </div>
+
                     {instagramUrl && !instagramEmbedUrl && (
-                      <p style={{ margin: '8px 0 0', fontSize: '0.78rem', color: '#fbbf24' }}>
-                        Link inválido. Cole a URL de um Reel, Post ou TV do Instagram (ex: instagram.com/reel/...)
+                      <p className="adm-hint" style={{ color: '#fbbf24' }}>
+                        Link inválido. Cole a URL completa de um Reel, Post ou TV do Instagram.
                       </p>
                     )}
+
                     {instagramEmbedUrl && (
-                      <div style={{ marginTop: '12px' }}>
-                        <p style={{ margin: '0 0 8px', fontSize: '0.75rem', color: '#4ade80' }}>
-                          Link válido! Pré-visualização abaixo (clique em <strong>Salvar Alterações</strong> no topo para publicar no site).
+                      <div style={{ marginTop: '14px' }}>
+                        <p className="adm-hint" style={{ color: '#4ade80', marginBottom: '10px', marginTop: 0 }}>
+                          Link válido! Pré-visualização abaixo.
                         </p>
-                        <div style={{ maxWidth: '320px', borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.12)', background: '#000' }}>
+                        <div style={{ maxWidth: '280px', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--adm-border-strong)', background: '#000' }}>
                           <iframe
                             src={instagramEmbedUrl}
                             title={`Instagram Cliente ${num}`}
                             loading="lazy"
                             allow="autoplay; encrypted-media; picture-in-picture"
                             allowFullScreen
-                            style={{ width: '100%', height: '420px', border: 0, display: 'block', background: '#000' }}
+                            style={{ width: '100%', height: '380px', border: 0, display: 'block', background: '#000' }}
                           />
                         </div>
                       </div>
@@ -532,56 +761,108 @@ const SiteSettings = () => {
             );
           })}
         </div>
+      )}
 
-        {/* Contact & Footer */}
-        <div style={sectionStyle}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
-            <Smartphone className="text-primary-gold" size={24} />
-            <h2 style={{ margin: 0, fontSize: '1.25rem' }}>Contato e Rodapé</h2>
-          </div>
-          
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
+      {/* TAB 4: CONTATO & MAPA */}
+      {activeSection === 'contato' && (
+        <div className="adm-card">
+          <div className="adm-card-head">
+            <div className="adm-card-icon"><MapPin size={20} /></div>
             <div>
-              <label style={labelStyle}>WhatsApp (Ex: 5511999999999)</label>
-              <input value={settings.whatsapp_number || ''} onChange={e => handleChange('whatsapp_number', e.target.value)} style={inputStyle} />
-            </div>
-            <div>
-              <label style={labelStyle}>Texto do Rodapé</label>
-              <input value={settings.footer_text || ''} onChange={e => handleChange('footer_text', e.target.value)} style={inputStyle} />
-            </div>
-          </div>
-          
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px', marginTop: '20px' }}>
-            <div>
-              <label style={labelStyle}>Endereço Físico</label>
-              <input value={settings.contact_address || ''} onChange={e => handleChange('contact_address', e.target.value)} style={inputStyle} />
-            </div>
-            <div>
-              <label style={labelStyle}>Email de Contato</label>
-              <input value={settings.contact_email || ''} onChange={e => handleChange('contact_email', e.target.value)} style={inputStyle} />
-            </div>
-          </div>
-          
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px', marginTop: '20px' }}>
-            <div>
-              <label style={labelStyle}>Link do Instagram</label>
-              <input value={settings.contact_instagram || ''} onChange={e => handleChange('contact_instagram', e.target.value)} style={inputStyle} />
-            </div>
-            <div>
-              <label style={labelStyle}>Link do Facebook</label>
-              <input value={settings.contact_facebook || ''} onChange={e => handleChange('contact_facebook', e.target.value)} style={inputStyle} />
+              <h2 className="adm-card-title">Contato, Redes Sociais e Mapa</h2>
+              <p className="adm-card-desc">Informações usadas nos botões de WhatsApp, simulação, rodapé e localização.</p>
             </div>
           </div>
 
-          <div style={{ marginTop: '20px' }}>
-            <label style={labelStyle}>Mapa (Pode colar o link do Google Maps, código Embed, ou apenas digitar o Endereço/Nome da Loja!)</label>
-            <input value={settings.map_iframe_url || ''} onChange={e => handleChange('map_iframe_url', e.target.value)} placeholder="Ex: Brito Motors, Campo Grande - MS" style={inputStyle} />
+          <div className="adm-grid-2" style={{ marginBottom: '18px' }}>
+            <div className="adm-field">
+              <label className="adm-label">WhatsApp (somente números com DDI + DDD)</label>
+              <input
+                className="adm-input"
+                value={settings.whatsapp_number || ''}
+                onChange={e => handleChange('whatsapp_number', e.target.value)}
+                placeholder="Ex: 5567984099939"
+              />
+            </div>
+            <div className="adm-field">
+              <label className="adm-label">E-mail de Contato</label>
+              <input
+                className="adm-input"
+                type="email"
+                value={settings.contact_email || ''}
+                onChange={e => handleChange('contact_email', e.target.value)}
+                placeholder="contato@britomotors.com.br"
+              />
+            </div>
+          </div>
+
+          <div className="adm-grid-2" style={{ marginBottom: '18px' }}>
+            <div className="adm-field">
+              <label className="adm-label">Link do Instagram</label>
+              <input
+                className="adm-input"
+                value={settings.contact_instagram || ''}
+                onChange={e => handleChange('contact_instagram', e.target.value)}
+                placeholder="https://www.instagram.com/britomotors.ms/"
+              />
+              <p className="adm-hint">O @ exibido sobre os vídeos de clientes é extraído automaticamente desse link.</p>
+            </div>
+            <div className="adm-field">
+              <label className="adm-label">Link do Facebook</label>
+              <input
+                className="adm-input"
+                value={settings.contact_facebook || ''}
+                onChange={e => handleChange('contact_facebook', e.target.value)}
+                placeholder="https://facebook.com/..."
+              />
+            </div>
+          </div>
+
+          <div className="adm-grid-2" style={{ marginBottom: '18px' }}>
+            <div className="adm-field">
+              <label className="adm-label">Endereço Físico</label>
+              <input
+                className="adm-input"
+                value={settings.contact_address || ''}
+                onChange={e => handleChange('contact_address', e.target.value)}
+                placeholder="Av. Bandeirantes, 1646 - Campo Grande - MS"
+              />
+            </div>
+            <div className="adm-field">
+              <label className="adm-label">Texto do Rodapé (opcional)</label>
+              <input
+                className="adm-input"
+                value={settings.footer_text || ''}
+                onChange={e => handleChange('footer_text', e.target.value)}
+                placeholder="Texto adicional no rodapé"
+              />
+            </div>
+          </div>
+
+          <div className="adm-field">
+            <label className="adm-label">Localização no Mapa</label>
+            <input
+              className="adm-input"
+              value={settings.map_iframe_url || ''}
+              onChange={e => handleChange('map_iframe_url', e.target.value)}
+              placeholder="Cole o código iframe do Google Maps, link ou endereço da loja"
+            />
+            <p className="adm-hint">Aceita link do Google Maps, código &lt;iframe&gt; completo ou apenas o endereço/nome da loja.</p>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* Toast */}
+      {toast && (
+        <div className={`adm-toast ${toast.type}`} role="status">
+          {toast.type === 'success' ? <Check size={17} /> : <AlertCircle size={17} />}
+          <span>{toast.message}</span>
+        </div>
+      )}
+
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 };
 
 export default SiteSettings;
-

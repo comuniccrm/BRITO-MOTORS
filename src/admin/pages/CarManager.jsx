@@ -256,28 +256,28 @@ export default function CarManager() {
   };
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px', gap: '16px', flexWrap: 'wrap' }}>
-        <div>
-          <h1 style={{ color: '#fff', fontSize: '1.4rem', fontWeight: 700, letterSpacing: '2px', textTransform: 'uppercase' }}>Estoque</h1>
+    <div className="admin-page">
+      <div className="admin-header">
+        <div className="admin-header-title-wrap">
+          <h1>Estoque</h1>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '4px', flexWrap: 'wrap' }}>
-            <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem', margin: 0 }}>
-              {cars.length} veículo{cars.length !== 1 ? 's' : ''} · Arraste, use as setas ou digite a posição para reordenar no site
+            <p className="admin-header-subtitle" style={{ margin: 0 }}>
+              {cars.length} veículo{cars.length !== 1 ? 's' : ''} · Arraste, use as setas ou digite o # para reordenar
             </p>
             {orderStatus === 'saving' && (
-              <span style={{ color: '#D4AF37', fontSize: '0.7rem', fontWeight: 600 }}>Salvando ordem...</span>
+              <span className="adm-status-pill dirty">Salvando ordem...</span>
             )}
             {orderStatus === 'saved' && (
-              <span style={{ color: '#4ade80', fontSize: '0.7rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <span className="adm-status-pill saved">
                 <Check size={12} /> Ordem atualizada no site
               </span>
             )}
             {orderStatus === 'error' && (
-              <span style={{ color: '#ff6b6b', fontSize: '0.7rem', fontWeight: 600 }}>Erro ao salvar ordem</span>
+              <span style={{ color: '#ff6b6b', fontSize: '0.72rem', fontWeight: 600 }}>Erro ao salvar ordem</span>
             )}
           </div>
         </div>
-        <button onClick={openNew} style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#D4AF37', color: '#000', border: 'none', borderRadius: '8px', padding: '10px 20px', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer', textTransform: 'uppercase', letterSpacing: '1px', fontFamily: "'Montserrat', sans-serif" }}>
+        <button type="button" onClick={openNew} className="admin-btn-primary">
           <Plus size={16} /> Novo Carro
         </button>
       </div>

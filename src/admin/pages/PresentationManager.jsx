@@ -118,33 +118,33 @@ export default function PresentationManager() {
   const cardStyle = { background: 'rgba(255,255,255,0.05)', borderRadius: '12px', padding: '20px', marginBottom: '20px', border: '1px solid rgba(212,175,55,0.2)' };
   
   return (
-    <div style={containerStyle}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
-        <div>
-          <h1 style={{ fontSize: '2rem', margin: '0 0 10px 0', color: '#D4AF37', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <MonitorPlay size={32} /> Apresentação VIP
+    <div className="admin-page" style={{ maxWidth: '900px' }}>
+      <div className="admin-header">
+        <div className="admin-header-title-wrap">
+          <h1 style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <MonitorPlay size={22} color="var(--adm-gold)" /> Apresentação VIP
           </h1>
-          <p style={{ color: '#aaa', margin: 0 }}>Crie um portfólio luxuoso e exclusivo para enviar aos seus clientes.</p>
+          <p className="admin-header-subtitle">Monte o portfólio exclusivo para TV e envio aos clientes.</p>
         </div>
-        
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <button 
+
+        <div className="admin-header-actions">
+          <button
+            type="button"
             onClick={copyLink}
             className="admin-btn-secondary"
-            style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px' }}
           >
-            {copied ? <Check size={18} color="#4ade80" /> : <Copy size={18} />}
-            {copied ? 'Link Copiado' : 'Copiar Link'}
+            {copied ? <Check size={16} color="#4ade80" /> : <Copy size={16} />}
+            <span>{copied ? 'Link Copiado' : 'Copiar Link'}</span>
           </button>
-          
-          <button 
-            onClick={saveToDatabase} 
+
+          <button
+            type="button"
+            onClick={saveToDatabase}
             disabled={loading}
             className="admin-btn-primary"
-            style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px' }}
           >
-            <Save size={18} />
-            {loading ? 'Salvando...' : 'Salvar Ordem'}
+            <Save size={16} />
+            <span>{loading ? 'Salvando...' : 'Salvar Ordem'}</span>
           </button>
         </div>
       </div>
