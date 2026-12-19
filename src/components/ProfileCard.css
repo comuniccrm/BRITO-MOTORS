@@ -244,10 +244,57 @@
   letter-spacing: 1px;
 }
 
+.pc-card-media .pc-shine,
+.pc-card-media .pc-glare {
+  display: none;
+}
+
+.pc-card-media .pc-card-shell {
+  transform: none;
+}
+
+.pc-media-video {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  max-height: 520px;
+  object-fit: cover;
+  display: block;
+  background: #000;
+}
+
+.pc-media-instagram {
+  position: relative;
+  width: 100%;
+  height: 500px;
+  border: 0;
+  display: block;
+  background: #000;
+}
+
 /* Mobile Adjustments */
 @media (max-width: 768px) {
   .pc-inside {
     aspect-ratio: 3/4;
     padding: 0;
+  }
+
+  .pc-card-instagram .pc-inside {
+    aspect-ratio: auto;
+  }
+
+  .pc-card-video .pc-avatar-content {
+    height: 100%;
+  }
+
+  .pc-card-video .pc-media-video {
+    height: 100%;
+    aspect-ratio: auto;
+    max-height: none;
+  }
+
+  .pc-media-instagram {
+    height: 460px;
   }
 }

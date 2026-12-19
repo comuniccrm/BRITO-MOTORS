@@ -350,6 +350,9 @@ function App() {
                 status="Cliente VIP"
                 contactText="WhatsApp"
                 avatarUrl={settings.cliente_1_foto || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=800&auto=format&fit=crop"}
+                mediaType={settings.cliente_1_media_type || ""}
+                videoUrl={settings.cliente_1_video_url || ""}
+                instagramUrl={settings.cliente_1_instagram_url || ""}
                 innerGradient="linear-gradient(145deg, #1a1a1a 0%, #d4af3722 100%)"
                 behindGlowColor="rgba(212, 175, 55, 0.3)"
                 className="testimonial-card"
@@ -361,6 +364,9 @@ function App() {
                 status="Membro Platinum"
                 contactText="WhatsApp"
                 avatarUrl={settings.cliente_2_foto || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=800&auto=format&fit=crop"}
+                mediaType={settings.cliente_2_media_type || ""}
+                videoUrl={settings.cliente_2_video_url || ""}
+                instagramUrl={settings.cliente_2_instagram_url || ""}
                 innerGradient="linear-gradient(145deg, #1a1a1a 0%, #d4af3722 100%)"
                 behindGlowColor="rgba(212, 175, 55, 0.3)"
                 className="testimonial-card"
@@ -372,6 +378,9 @@ function App() {
                 status="Colecionador"
                 contactText="WhatsApp"
                 avatarUrl={settings.cliente_3_foto || "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=800&auto=format&fit=crop"}
+                mediaType={settings.cliente_3_media_type || ""}
+                videoUrl={settings.cliente_3_video_url || ""}
+                instagramUrl={settings.cliente_3_instagram_url || ""}
                 innerGradient="linear-gradient(145deg, #1a1a1a 0%, #d4af3722 100%)"
                 behindGlowColor="rgba(212, 175, 55, 0.3)"
                 className="testimonial-card"

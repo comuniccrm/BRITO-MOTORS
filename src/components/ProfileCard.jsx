@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import './ProfileCard.css';
+import { resolveClientMedia } from '../lib/media';
 
 const DEFAULT_INNER_GRADIENT = 'linear-gradient(145deg,#60496e8c 0%,#71C4FF44 100%)';
 
@@ -17,6 +18,9 @@ const adjust = (v, fMin, fMax, tMin, tMax) => round(tMin + ((tMax - tMin) * (v -
 
 const ProfileCardComponent = ({
   avatarUrl = '',
+  mediaType = '',
+  videoUrl = '',
+  instagramUrl = '',
   iconUrl = '',
   grainUrl = '',
   innerGradient,
@@ -36,6 +40,13 @@ const ProfileCardComponent = ({
   showUserInfo = true,
   onContactClick
 }) => {
+  const media = useMemo(
+    () => resolveClientMedia({ mediaType, avatarUrl, videoUrl, instagramUrl }),
+    [mediaType, avatarUrl, videoUrl, instagramUrl]
+  );
+  const isInteractiveMedia = media.type === 'video' || media.type === 'instagram';
+  const effectiveEnableTilt = enableTilt && !isInteractiveMedia;
+
   const wrapRef = useRef(null);
   const shellRef = useRef(null);
 
@@ -43,7 +54,7 @@ const ProfileCardComponent = ({
   const leaveRafRef = useRef(null);
 
   const tiltEngine = useMemo(() => {
-    if (!enableTilt) return null;
+    if (!effectiveEnableTilt) return null;
 
     let rafId = null;
     let running = false;
@@ -152,7 +163,7 @@ const ProfileCardComponent = ({
         lastTs = 0;
       }
     };
-  }, [enableTilt]);
+  }, [effectiveEnableTilt]);
 
   const getOffsets = (evt, el) => {
     const rect = el.getBoundingClientRect();
@@ -230,7 +241,7 @@ const ProfileCardComponent = ({
   );
 
   useEffect(() => {
-    if (!enableTilt || !tiltEngine) return;
+    if (!effectiveEnableTilt || !tiltEngine) return;
 
     const shell = shellRef.current;
     if (!shell) return;
@@ -280,7 +291,7 @@ const ProfileCardComponent = ({
       shell.classList.remove('entering');
     };
   }, [
-    enableTilt,
+    effectiveEnableTilt,
     enableMobileTilt,
     tiltEngine,
     handlePointerMove,
@@ -304,8 +315,12 @@ const ProfileCardComponent = ({
     onContactClick?.();
   }, [onContactClick]);
 
+  const cardStateClass = isInteractiveMedia
+    ? `pc-card-media ${media.type === 'instagram' ? 'pc-card-instagram' : 'pc-card-video'}`
+    : '';
+
   return (
-    <div ref={wrapRef} className={`pc-card-wrapper ${className}`.trim()} style={cardStyle}>
+    <div ref={wrapRef} className={`pc-card-wrapper ${cardStateClass} ${className}`.trim()} style={cardStyle}>
       {behindGlowEnabled && <div className="pc-behind" />}
       <div ref={shellRef} className="pc-card-shell">
         <section className="pc-card">
@@ -313,16 +328,36 @@ const ProfileCardComponent = ({
             <div className="pc-shine" />
             <div className="pc-glare" />
             <div className="pc-content pc-avatar-content">
-              <img
-                className="avatar"
-                src={avatarUrl}
-                alt={`${name || 'User'} avatar`}
-                loading="lazy"
-                onError={e => {
-                  const t = e.target;
-                  t.style.display = 'none';
-                }}
-              />
+              {media.type === 'instagram' ? (
+                <iframe
+                  className="pc-media-instagram"
+                  src={media.src}
+                  title={`Vídeo de ${name || 'Cliente'}`}
+                  loading="lazy"
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : media.type === 'video' ? (
+                <video
+                  className="pc-media-video"
+                  src={media.src}
+                  poster={media.poster}
+                  controls
+                  playsInline
+                  preload="metadata"
+                />
+              ) : (
+                <img
+                  className="avatar"
+                  src={media.src}
+                  alt={`${name || 'User'} avatar`}
+                  loading="lazy"
+                  onError={e => {
+                    const t = e.target;
+                    t.style.display = 'none';
+                  }}
+                />
+              )}
               {/* showUserInfo was here, removed as requested */}
             </div>
           </div>

@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Save, Upload, Trash2, Smartphone, Layout, Type } from 'lucide-react';
+import { Save, Upload, Trash2, Smartphone, Layout, Type, Image as ImageIcon, Video, Link2, ExternalLink } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { getInstagramEmbedUrl } from '../../lib/media';
 
 const SiteSettings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingKey, setUploadingKey] = useState('');
   const [settings, setSettings] = useState({
     logo_url: '',
     logo_url_mobile: '',
@@ -25,12 +27,21 @@ const SiteSettings = () => {
     primary_color: '#D4AF37',
     footer_text: '',
     cliente_1_foto: '',
+    cliente_1_media_type: 'foto',
+    cliente_1_video_url: '',
+    cliente_1_instagram_url: '',
     cliente_1_nome: 'Ricardo Santos',
     cliente_1_titulo: 'Proprietário de Range Rover Sport',
     cliente_2_foto: '',
+    cliente_2_media_type: 'foto',
+    cliente_2_video_url: '',
+    cliente_2_instagram_url: '',
     cliente_2_nome: 'Juliana Lima',
     cliente_2_titulo: 'Proprietária de Porsche 911',
     cliente_3_foto: '',
+    cliente_3_media_type: 'foto',
+    cliente_3_video_url: '',
+    cliente_3_instagram_url: '',
     cliente_3_nome: 'Marcos Oliveira',
     cliente_3_titulo: 'Proprietário de Mercedes G63',
     contact_address: 'Av. das Nações Unidas, 12551 - SP',
@@ -71,19 +82,22 @@ const SiteSettings = () => {
     setSettings(prev => ({ ...prev, [key]: value }));
   };
 
-  const handleFileUpload = async (e, key) => {
+  const handleFileUpload = async (e, key, options = {}) => {
     const file = e.target.files[0];
     if (!file) return;
+    e.target.value = '';
 
     try {
       setSaving(true);
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${key}-${Math.random()}.${fileExt}`;
+      setUploadingKey(key);
+      const rawExt = file.name.includes('.') ? file.name.split('.').pop() : (options.isVideo ? 'mp4' : 'jpg');
+      const fileExt = rawExt.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const fileName = `${key}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${fileExt}`;
       const filePath = `settings/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('images')
-        .upload(filePath, file, { upsert: true });
+        .upload(filePath, file, { upsert: true, contentType: file.type || undefined });
 
       if (uploadError) throw uploadError;
 
@@ -91,12 +105,21 @@ const SiteSettings = () => {
         .from('images')
         .getPublicUrl(filePath);
 
-      handleChange(key, publicUrl);
+      setSettings(prev => ({
+        ...prev,
+        [key]: publicUrl,
+        ...(options.extraUpdates || {})
+      }));
     } catch (error) {
       console.error('Error uploading file:', error);
-      alert('Erro ao fazer upload da imagem');
+      alert(
+        options.isVideo
+          ? `Erro ao fazer upload do vídeo: ${error.message || 'verifique o tamanho/formato do arquivo (recomendado MP4 até 50MB).'}`
+          : `Erro ao fazer upload da imagem: ${error.message || 'tente novamente.'}`
+      );
     } finally {
       setSaving(false);
+      setUploadingKey('');
     }
   };
 
@@ -107,7 +130,7 @@ const SiteSettings = () => {
       // Prepare settings for upsert
       const upsertData = Object.entries(settings).map(([key, value]) => ({
         key,
-        value: String(value)
+        value: value == null ? '' : String(value)
       }));
 
       const { error } = await supabase
@@ -309,40 +332,205 @@ const SiteSettings = () => {
             <h2 style={{ margin: 0, fontSize: '1.25rem' }}>Clientes Satisfeitos</h2>
           </div>
 
-          {[1, 2, 3].map(num => (
-            <div key={num} style={{ marginBottom: '20px', padding: '15px', backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
-              <h3 style={{ fontSize: '1rem', color: 'var(--primary-gold)', marginBottom: '15px' }}>Cliente {num}</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '15px', marginBottom: '15px' }}>
-                <div>
-                  <label style={labelStyle}>Nome</label>
-                  <input value={settings[`cliente_${num}_nome`] || ''} onChange={e => handleChange(`cliente_${num}_nome`, e.target.value)} style={inputStyle} />
-                </div>
-                <div>
-                  <label style={labelStyle}>Título / Descrição</label>
-                  <input value={settings[`cliente_${num}_titulo`] || ''} onChange={e => handleChange(`cliente_${num}_titulo`, e.target.value)} style={inputStyle} />
-                </div>
-              </div>
-              <div style={{ marginBottom: '10px' }}>
-                <label style={labelStyle}>Foto do Cliente</label>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                  {settings[`cliente_${num}_foto`] && (
-                    <img 
-                      src={settings[`cliente_${num}_foto`]} 
-                      alt={`Cliente ${num} Preview`} 
-                      style={{ width: '50px', height: '50px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--primary-gold)' }} 
-                    />
-                  )}
-                  <div style={{ flex: 1 }}>
-                    <input value={settings[`cliente_${num}_foto`] || ''} readOnly style={{...inputStyle, marginBottom: 0}} />
+          {[1, 2, 3].map(num => {
+            const mediaType = settings[`cliente_${num}_media_type`] || 'foto';
+            const videoUrl = settings[`cliente_${num}_video_url`] || '';
+            const instagramUrl = settings[`cliente_${num}_instagram_url`] || '';
+            const instagramEmbedUrl = getInstagramEmbedUrl(instagramUrl);
+            const isUploadingVideo = uploadingKey === `cliente_${num}_video_url`;
+            const isUploadingPhoto = uploadingKey === `cliente_${num}_foto`;
+
+            return (
+              <div key={num} style={{ marginBottom: '20px', padding: '15px', backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '15px' }}>
+                  <h3 style={{ fontSize: '1rem', color: 'var(--primary-gold)', margin: 0 }}>Cliente {num}</h3>
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                    {[
+                      { id: 'foto', label: 'Foto', Icon: ImageIcon },
+                      { id: 'video', label: 'Vídeo (Upload)', Icon: Video },
+                      { id: 'instagram', label: 'Instagram', Icon: Link2 },
+                    ].map(({ id, label, Icon }) => {
+                      const active = mediaType === id;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => handleChange(`cliente_${num}_media_type`, id)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            padding: '6px 12px',
+                            borderRadius: '6px',
+                            border: active ? '1px solid #D4AF37' : '1px solid rgba(255,255,255,0.1)',
+                            background: active ? 'rgba(212,175,55,0.18)' : 'rgba(255,255,255,0.03)',
+                            color: active ? '#D4AF37' : 'rgba(255,255,255,0.6)',
+                            fontSize: '0.78rem',
+                            fontWeight: active ? 600 : 400,
+                            cursor: 'pointer'
+                          }}
+                        >
+                          <Icon size={14} /> {label}
+                        </button>
+                      );
+                    })}
                   </div>
-                  <label className="admin-btn-secondary" style={{ cursor: 'pointer', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '5px', padding: '8px 15px' }}>
-                    <Upload size={18} /> Upload
-                    <input type="file" hidden onChange={e => handleFileUpload(e, `cliente_${num}_foto`)} />
-                  </label>
                 </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '15px', marginBottom: '15px' }}>
+                  <div>
+                    <label style={labelStyle}>Nome</label>
+                    <input value={settings[`cliente_${num}_nome`] || ''} onChange={e => handleChange(`cliente_${num}_nome`, e.target.value)} style={inputStyle} />
+                  </div>
+                  <div>
+                    <label style={labelStyle}>Título / Descrição</label>
+                    <input value={settings[`cliente_${num}_titulo`] || ''} onChange={e => handleChange(`cliente_${num}_titulo`, e.target.value)} style={inputStyle} />
+                  </div>
+                </div>
+
+                {/* Foto / Capa */}
+                <div style={{ marginBottom: mediaType === 'foto' ? '6px' : '15px' }}>
+                  <label style={labelStyle}>
+                    {mediaType === 'video' ? 'Foto de Capa do Vídeo (opcional)' : 'Foto do Cliente'}
+                  </label>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                    {settings[`cliente_${num}_foto`] && (
+                      <img 
+                        src={settings[`cliente_${num}_foto`]} 
+                        alt={`Cliente ${num} Preview`} 
+                        style={{ width: '50px', height: '50px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--primary-gold)' }} 
+                      />
+                    )}
+                    <div style={{ flex: 1 }}>
+                      <input value={settings[`cliente_${num}_foto`] || ''} onChange={e => handleChange(`cliente_${num}_foto`, e.target.value)} placeholder="URL da imagem ou faça upload" style={{...inputStyle, marginBottom: 0}} />
+                    </div>
+                    <label className="admin-btn-secondary" style={{ cursor: 'pointer', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '5px', padding: '8px 15px' }}>
+                      <Upload size={18} /> {isUploadingPhoto ? 'Enviando...' : 'Upload'}
+                      <input type="file" accept="image/*" hidden disabled={saving} onChange={e => handleFileUpload(e, `cliente_${num}_foto`)} />
+                    </label>
+                  </div>
+                </div>
+
+                {/* Upload / URL de Vídeo */}
+                {mediaType === 'video' && (
+                  <div style={{ marginTop: '12px', padding: '14px', borderRadius: '8px', background: 'rgba(212,175,55,0.04)', border: '1px solid rgba(212,175,55,0.18)' }}>
+                    <label style={labelStyle}>Vídeo do Cliente (MP4, WebM ou MOV)</label>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                      <div style={{ flex: 1, minWidth: '220px' }}>
+                        <input
+                          value={videoUrl}
+                          onChange={e => handleChange(`cliente_${num}_video_url`, e.target.value)}
+                          placeholder="Faça upload do vídeo ou cole o link direto (.mp4)"
+                          style={{ ...inputStyle, marginBottom: 0 }}
+                        />
+                      </div>
+                      <label className="admin-btn-secondary" style={{ cursor: saving ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 15px' }}>
+                        <Upload size={18} /> {isUploadingVideo ? 'Enviando vídeo...' : 'Upload Vídeo'}
+                        <input
+                          type="file"
+                          accept="video/*"
+                          hidden
+                          disabled={saving}
+                          onChange={e =>
+                            handleFileUpload(e, `cliente_${num}_video_url`, {
+                              isVideo: true,
+                              extraUpdates: { [`cliente_${num}_media_type`]: 'video' }
+                            })
+                          }
+                        />
+                      </label>
+                      {videoUrl && (
+                        <button
+                          type="button"
+                          onClick={() => handleChange(`cliente_${num}_video_url`, '')}
+                          title="Remover vídeo"
+                          style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', color: '#ff6b6b', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      )}
+                    </div>
+                    {videoUrl && (
+                      <div style={{ marginTop: '12px', maxWidth: '240px', borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.12)', background: '#000' }}>
+                        <video
+                          src={videoUrl}
+                          poster={settings[`cliente_${num}_foto`] || undefined}
+                          controls
+                          playsInline
+                          muted
+                          preload="metadata"
+                          style={{ width: '100%', display: 'block', maxHeight: '320px', objectFit: 'cover' }}
+                        />
+                      </div>
+                    )}
+                    <p style={{ margin: '8px 0 0', fontSize: '0.75rem', color: '#888' }}>
+                      Clique em <strong>Salvar Alterações</strong> no topo para publicar no site.
+                    </p>
+                  </div>
+                )}
+
+                {/* Link do Instagram */}
+                {mediaType === 'instagram' && (
+                  <div style={{ marginTop: '12px', padding: '14px', borderRadius: '8px', background: 'rgba(212,175,55,0.04)', border: '1px solid rgba(212,175,55,0.18)' }}>
+                    <label style={labelStyle}>Link do Vídeo no Instagram (Reel, Post ou TV)</label>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                      <div style={{ flex: 1, minWidth: '220px' }}>
+                        <input
+                          value={instagramUrl}
+                          onChange={e => handleChange(`cliente_${num}_instagram_url`, e.target.value)}
+                          placeholder="https://www.instagram.com/reel/CODIGO/"
+                          style={{ ...inputStyle, marginBottom: 0 }}
+                        />
+                      </div>
+                      {instagramUrl && (
+                        <>
+                          <a
+                            href={instagramUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="admin-btn-secondary"
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 12px', textDecoration: 'none', whiteSpace: 'nowrap' }}
+                          >
+                            <ExternalLink size={16} /> Abrir
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => handleChange(`cliente_${num}_instagram_url`, '')}
+                            title="Remover link"
+                            style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', color: '#ff6b6b', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                    {instagramUrl && !instagramEmbedUrl && (
+                      <p style={{ margin: '8px 0 0', fontSize: '0.78rem', color: '#fbbf24' }}>
+                        Link inválido. Cole a URL de um Reel, Post ou TV do Instagram (ex: instagram.com/reel/...)
+                      </p>
+                    )}
+                    {instagramEmbedUrl && (
+                      <div style={{ marginTop: '12px' }}>
+                        <p style={{ margin: '0 0 8px', fontSize: '0.75rem', color: '#4ade80' }}>
+                          Link válido! Pré-visualização abaixo (clique em <strong>Salvar Alterações</strong> no topo para publicar no site).
+                        </p>
+                        <div style={{ maxWidth: '320px', borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.12)', background: '#000' }}>
+                          <iframe
+                            src={instagramEmbedUrl}
+                            title={`Instagram Cliente ${num}`}
+                            loading="lazy"
+                            allow="autoplay; encrypted-media; picture-in-picture"
+                            allowFullScreen
+                            style={{ width: '100%', height: '420px', border: 0, display: 'block', background: '#000' }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Contact & Footer */}
