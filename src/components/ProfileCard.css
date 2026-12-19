@@ -281,7 +281,8 @@
 .pc-instagram-frame-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 9 / 16;
+  border-radius: calc(var(--pc-border-radius) - 5px);
   overflow: hidden;
   background: #000;
 }
@@ -290,22 +291,24 @@
   position: relative;
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 9 / 16;
   object-fit: cover;
   display: block;
   background: #000;
 }
 
-/* Crop Instagram's white top bar (~54px), bottom bar (likes/comments/caption), and 1px side borders */
+/* Zoom Instagram's pillarboxed 9:16 Reel inside its 4:5 embed box so the gray border hugs the video on all 4 sides */
 .pc-media-instagram {
   position: absolute;
-  top: -56px;
-  left: -2px;
-  width: calc(100% + 4px);
+  top: -82px;
+  left: 0;
+  width: 100%;
   height: calc(100% + 260px);
   border: 0;
   display: block;
   background: #000;
+  transform: scale(1.44);
+  transform-origin: top center;
 }
 
 /* Floating luxury brand header (logo icon + @handle) */
@@ -368,7 +371,7 @@
   }
 
   .pc-instagram-frame-wrap {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 9 / 16;
   }
 
   .pc-card-video .pc-avatar-content {
