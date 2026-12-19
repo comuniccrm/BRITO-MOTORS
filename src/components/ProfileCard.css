@@ -281,9 +281,9 @@
 .pc-instagram-frame-wrap {
   position: relative;
   width: 100%;
-  height: 560px;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: #0d0d0d;
+  background: #000;
 }
 
 .pc-media-video {
@@ -291,21 +291,65 @@
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 5;
-  max-height: 560px;
   object-fit: cover;
   display: block;
   background: #000;
 }
 
+/* Crop Instagram's white top bar (~54px), bottom bar (likes/comments/caption), and 1px side borders */
 .pc-media-instagram {
   position: absolute;
-  top: 0;
-  left: -1px;
-  width: calc(100% + 2px);
-  height: 100%;
+  top: -56px;
+  left: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 260px);
   border: 0;
   display: block;
-  background: #0d0d0d;
+  background: #000;
+}
+
+/* Floating luxury brand header (logo icon + @handle) */
+.pc-ig-overlay-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px 32px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+  text-decoration: none;
+  color: #fff;
+  transition: opacity 0.2s ease;
+}
+
+.pc-ig-overlay-header:hover {
+  opacity: 0.92;
+}
+
+.pc-ig-overlay-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: contain;
+  padding: 3px;
+  border: 1.5px solid var(--primary-gold, #d4af37);
+  background: #0a0a0a;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.pc-ig-overlay-handle {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pc-instagram-touch-shield {
@@ -324,7 +368,7 @@
   }
 
   .pc-instagram-frame-wrap {
-    height: 500px;
+    aspect-ratio: 4 / 5;
   }
 
   .pc-card-video .pc-avatar-content {

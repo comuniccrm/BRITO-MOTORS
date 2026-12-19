@@ -13,6 +13,7 @@ import GradualBlur from './components/GradualBlur';
 import WhatsAppButton from './components/WhatsAppButton';
 import { useCars } from './hooks/useCars';
 import { useSettings } from './hooks/useSettings.jsx';
+import { getInstagramHandle } from './lib/media';
 
 import { Phone, MapPin, Instagram, Facebook, Mail, Calendar, Gauge, Zap, Cog, ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -59,6 +60,8 @@ function App() {
   };
   const settings = useSettings();
   const whatsappNumber = settings.whatsapp_number || '5511995819077';
+  const brandLogoIcon = settings.favicon_url || settings.logo_url || '';
+  const brandIgHandle = getInstagramHandle(settings.contact_instagram);
 
   const getSafeMapUrl = () => {
     const defaultUrl = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3737.686765950523!2d-54.6360173!3d-20.478054600000004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9486e76a6a4f325f%3A0x2892ad74e5665701!2sBrito%20Motors!5e0!3m2!1spt-BR!2sbr!4v1774024891583!5m2!1spt-BR!2sbr";
@@ -393,6 +396,8 @@ function App() {
                 mediaType={settings.cliente_1_media_type || ""}
                 videoUrl={settings.cliente_1_video_url || ""}
                 instagramUrl={settings.cliente_1_instagram_url || ""}
+                brandLogoUrl={brandLogoIcon}
+                brandHandle={brandIgHandle}
                 isInteractiveActive={interactiveCustomerIndex === 0}
                 onActivateMedia={() => setInteractiveCustomerIndex(0)}
                 innerGradient="linear-gradient(145deg, #1a1a1a 0%, #d4af3722 100%)"
@@ -409,6 +414,8 @@ function App() {
                 mediaType={settings.cliente_2_media_type || ""}
                 videoUrl={settings.cliente_2_video_url || ""}
                 instagramUrl={settings.cliente_2_instagram_url || ""}
+                brandLogoUrl={brandLogoIcon}
+                brandHandle={brandIgHandle}
                 isInteractiveActive={interactiveCustomerIndex === 1}
                 onActivateMedia={() => setInteractiveCustomerIndex(1)}
                 innerGradient="linear-gradient(145deg, #1a1a1a 0%, #d4af3722 100%)"
@@ -425,6 +432,8 @@ function App() {
                 mediaType={settings.cliente_3_media_type || ""}
                 videoUrl={settings.cliente_3_video_url || ""}
                 instagramUrl={settings.cliente_3_instagram_url || ""}
+                brandLogoUrl={brandLogoIcon}
+                brandHandle={brandIgHandle}
                 isInteractiveActive={interactiveCustomerIndex === 2}
                 onActivateMedia={() => setInteractiveCustomerIndex(2)}
                 innerGradient="linear-gradient(145deg, #1a1a1a 0%, #d4af3722 100%)"

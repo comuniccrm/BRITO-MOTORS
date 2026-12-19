@@ -40,7 +40,9 @@ const ProfileCardComponent = ({
   showUserInfo = true,
   onContactClick,
   isInteractiveActive = false,
-  onActivateMedia
+  onActivateMedia,
+  brandLogoUrl = '',
+  brandHandle = '@britomotors.ms'
 }) => {
   const media = useMemo(
     () => resolveClientMedia({ mediaType, avatarUrl, videoUrl, instagramUrl }),
@@ -341,6 +343,24 @@ const ProfileCardComponent = ({
                     allow="autoplay; encrypted-media; picture-in-picture"
                     allowFullScreen
                   />
+                  <a
+                    href={instagramUrl || media.src}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pc-ig-overlay-header"
+                    onClick={(e) => e.stopPropagation()}
+                    aria-label={`Abrir publicação de ${brandHandle} no Instagram`}
+                  >
+                    {brandLogoUrl && (
+                      <img
+                        src={brandLogoUrl}
+                        alt={brandHandle}
+                        className="pc-ig-overlay-logo"
+                        onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                      />
+                    )}
+                    <span className="pc-ig-overlay-handle">{brandHandle}</span>
+                  </a>
                   {!isInteractiveActive && (
                     <button
                       type="button"

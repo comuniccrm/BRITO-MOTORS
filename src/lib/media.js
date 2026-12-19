@@ -14,6 +14,19 @@ export function getInstagramEmbedUrl(rawUrl) {
   return `https://www.instagram.com/${type}/${code}/embed/`;
 }
 
+export function getInstagramHandle(profileUrl, fallback = '@britomotors.ms') {
+  if (!profileUrl || typeof profileUrl !== 'string') return fallback;
+  const match = profileUrl.trim().match(
+    /(?:https?:\/\/)?(?:www\.)?instagram\.com\/([A-Za-z0-9._]+)/i
+  );
+  if (!match) return fallback;
+  const segment = match[1].toLowerCase();
+  if (['reel', 'reels', 'p', 'tv', 'stories', 'explore'].includes(segment)) {
+    return fallback;
+  }
+  return `@${match[1]}`;
+}
+
 export function isDirectVideoUrl(url) {
   if (!url || typeof url !== 'string') return false;
   return /\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(url.trim());
