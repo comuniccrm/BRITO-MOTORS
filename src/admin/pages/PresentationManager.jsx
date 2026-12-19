@@ -185,17 +185,9 @@ export default function PresentationManager() {
           </div>
         ) : (
           mediaList.map((media, index) => (
-            <div key={media.id} style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '20px', 
-              background: 'rgba(255,255,255,0.05)', 
-              padding: '15px', 
-              borderRadius: '8px',
-              borderLeft: '4px solid #D4AF37'
-            }}>
+            <div key={media.id} className="adm-pres-card">
               
-              <div style={{ width: '120px', height: '80px', flexShrink: 0, borderRadius: '6px', overflow: 'hidden', background: '#000' }}>
+              <div className="adm-pres-thumb">
                 {media.type === 'video' ? (
                   <video src={media.url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} muted />
                 ) : (
@@ -203,7 +195,7 @@ export default function PresentationManager() {
                 )}
               </div>
 
-              <div style={{ flex: 1 }}>
+              <div className="adm-pres-body">
                 <div style={{ fontSize: '0.9rem', color: '#aaa', textTransform: 'uppercase', marginBottom: '5px' }}>
                   {media.type === 'video' ? '🎬 Vídeo' : '📸 Imagem'}
                 </div>
@@ -230,7 +222,7 @@ export default function PresentationManager() {
 
                 {/* Recortar Duração do Vídeo */}
                 {media.type === 'video' && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '10px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: '0.8rem', color: '#888' }}>Recortar Duração (Segundos):</span>
                     <input 
                       type="number"
@@ -261,7 +253,7 @@ export default function PresentationManager() {
                 )}
               </div>
 
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div className="adm-pres-actions">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   <button 
                     onClick={() => moveMedia(index, -1)}

@@ -1,5 +1,6 @@
 import { useState, useEffect, createContext, useContext } from 'react';
 import { supabase } from '../lib/supabase';
+import { ensureGoogleFontsLoaded, getHeroFontFamily } from '../lib/fonts';
 
 const DEFAULT_SETTINGS = {
   primary_color: '#D4AF37',
@@ -13,6 +14,7 @@ const DEFAULT_SETTINGS = {
   hero_title: 'Veículos Premium',
   hero_subtitle: 'Experiência única em cada detalhe',
   hero_bg: '',
+  hero_font: 'Montserrat',
   btn_simulate: 'SIMULAR AGORA',
   btn_see_car: 'VER CARRO',
   btn_sell: 'VENDA SEU CARRO AQUI',
@@ -24,6 +26,7 @@ export const SettingsProvider = ({ children }) => {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
 
   useEffect(() => {
+    ensureGoogleFontsLoaded();
     const fetchSettings = async () => {
       try {
         const { data } = await supabase.from('site_settings').select('*').order('updated_at', { ascending: true });
@@ -59,11 +62,8 @@ export const SettingsProvider = ({ children }) => {
           if (obj.button_text_color) {
             document.documentElement.style.setProperty('--btn-text', obj.button_text_color);
           }
-          if (obj.button_bg_color) {
-            document.documentElement.style.setProperty('--btn-bg', obj.button_bg_color);
-          }
-          if (obj.button_text_color) {
-            document.documentElement.style.setProperty('--btn-text', obj.button_text_color);
+          if (obj.hero_font) {
+            document.documentElement.style.setProperty('--hero-font-family', getHeroFontFamily(obj.hero_font));
           }
         }
       } catch (err) {

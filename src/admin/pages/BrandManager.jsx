@@ -75,7 +75,7 @@ export default function BrandManager() {
       {loading ? (
         <p style={{ color: 'rgba(255,255,255,0.3)', textAlign: 'center', marginTop: '60px' }}>Carregando...</p>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '14px' }}>
+        <div className="adm-brands-grid">
           {brands.map(brand => (
             <div key={brand.id} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '12px', padding: '20px', textAlign: 'center', position: 'relative' }}>
               {brand.logo ? (
@@ -94,8 +94,8 @@ export default function BrandManager() {
       )}
 
       {showForm && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }} onClick={e => e.target === e.currentTarget && closeForm()}>
-          <div style={{ background: '#0d0d0d', border: '1px solid rgba(212,175,55,0.2)', borderRadius: '16px', width: '100%', maxWidth: '400px', padding: '30px' }}>
+        <div className="adm-modal-backdrop" onClick={e => e.target === e.currentTarget && closeForm()}>
+          <div className="adm-modal-box" style={{ maxWidth: '420px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px' }}>
               <h2 style={{ color: '#fff', fontSize: '1rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px' }}>{editId ? 'Editar Marca' : 'Nova Marca'}</h2>
               <button onClick={closeForm} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer' }}><X size={18} /></button>

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { getInstagramEmbedUrl } from '../../lib/media';
+import { HERO_FONTS, ensureGoogleFontsLoaded, getHeroFontFamily, getHeroFontMeta } from '../../lib/fonts';
 
 const DEFAULT_STATE = {
   logo_url: '',
@@ -28,6 +29,7 @@ const DEFAULT_STATE = {
   logo_size_mobile: '0.7',
   favicon_url: '',
   hero_bg: '',
+  hero_font: 'Montserrat',
   hero_text_1: '',
   hero_text_1_size: '1',
   hero_text_1_color: '#ddc131',
@@ -84,6 +86,7 @@ const SiteSettings = () => {
   const toastTimerRef = useRef(null);
 
   useEffect(() => {
+    ensureGoogleFontsLoaded();
     fetchSettings();
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -483,13 +486,17 @@ const SiteSettings = () => {
               {[1, 2, 3].map(n => {
                 const txt = settings[`hero_text_${n}`];
                 if (!txt) return null;
+                const fontMeta = getHeroFontMeta(settings.hero_font);
                 return (
                   <span
                     key={n}
                     className="adm-hero-live-word"
                     style={{
                       color: settings[`hero_text_${n}_color`] || '#fff',
-                      fontSize: `${Math.min(1.9, Math.max(0.95, Number(settings[`hero_text_${n}_size`] || 1) * 1.4))}rem`
+                      fontFamily: getHeroFontFamily(settings.hero_font),
+                      fontWeight: fontMeta.weight,
+                      letterSpacing: fontMeta.tracking,
+                      fontSize: `${Math.min(1.9, Math.max(0.95, Number(settings[`hero_text_${n}_size`] || 1) * 1.35))}rem`
                     }}
                   >
                     {txt}
@@ -501,6 +508,50 @@ const SiteSettings = () => {
                   Digite uma frase abaixo para pré-visualizar
                 </span>
               )}
+            </div>
+
+            {/* Font Picker */}
+            <div className="adm-font-section">
+              <div className="adm-font-section-head">
+                <label className="adm-label" style={{ marginBottom: 0 }}>Fonte do Título do Banner</label>
+                <span className="adm-font-current">
+                  Selecionada: <strong>{getHeroFontMeta(settings.hero_font).label}</strong>
+                </span>
+              </div>
+              <div className="adm-font-grid" role="radiogroup" aria-label="Escolher fonte do título">
+                {HERO_FONTS.map(font => {
+                  const active = (settings.hero_font || 'Montserrat') === font.id;
+                  return (
+                    <button
+                      key={font.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => handleChange('hero_font', font.id)}
+                      className={`adm-font-card ${active ? 'active' : ''}`}
+                    >
+                      <span
+                        className="adm-font-sample"
+                        style={{
+                          fontFamily: getHeroFontFamily(font.id),
+                          fontWeight: font.weight
+                        }}
+                      >
+                        {font.sample}
+                      </span>
+                      <span className="adm-font-meta">
+                        <span className="adm-font-name">{font.label}</span>
+                        <span className="adm-font-style">{font.style}</span>
+                      </span>
+                      {active && (
+                        <span className="adm-font-check" aria-hidden="true">
+                          <Check size={12} />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {[1, 2, 3].map(n => (

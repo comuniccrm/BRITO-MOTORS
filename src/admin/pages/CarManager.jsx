@@ -287,7 +287,7 @@ export default function CarManager() {
       ) : cars.length === 0 ? (
         <p style={{ color: 'rgba(255,255,255,0.3)', textAlign: 'center', marginTop: '60px' }}>Nenhum carro cadastrado ainda.</p>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
+        <div className="adm-cars-grid">
           {cars.map((car, index) => {
             const isDragging = draggedId === car.id;
             const isDragOver = dragOverId === car.id && draggedId !== car.id;
@@ -425,14 +425,14 @@ export default function CarManager() {
 
       {/* Modal Form */}
       {showForm && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }} onClick={e => e.target === e.currentTarget && closeForm()}>
-          <div style={{ background: '#0d0d0d', border: '1px solid rgba(212,175,55,0.2)', borderRadius: '16px', width: '100%', maxWidth: '560px', maxHeight: '90vh', overflowY: 'auto', padding: '30px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-              <h2 style={{ color: '#fff', fontSize: '1rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px' }}>{editCar ? 'Editar Carro' : 'Novo Carro'}</h2>
-              <button onClick={closeForm} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer' }}><X size={20} /></button>
+        <div className="adm-modal-backdrop" onClick={e => e.target === e.currentTarget && closeForm()}>
+          <div className="adm-modal-box">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h2 style={{ color: '#fff', fontSize: '1rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', margin: 0 }}>{editCar ? 'Editar Carro' : 'Novo Carro'}</h2>
+              <button type="button" onClick={closeForm} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', cursor: 'pointer', padding: '4px' }}><X size={20} /></button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <div className="adm-car-form-grid">
               {[
                 { name: 'name', label: 'Nome do Carro', full: true },
                 { name: 'brand', label: 'Marca', isBrand: true },
@@ -459,7 +459,7 @@ export default function CarManager() {
                         <Plus size={16} />
                       </div>
                       {showBrandSelector && (
-                        <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#111', border: '1px solid rgba(212,175,55,0.4)', borderRadius: '12px', zIndex: 1100, marginTop: '8px', padding: '12px', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', maxHeight: '280px', overflowY: 'auto', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+                        <div className="adm-brand-picker-grid" style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#111', border: '1px solid rgba(212,175,55,0.4)', borderRadius: '12px', zIndex: 1100, marginTop: '8px', padding: '12px', maxHeight: '280px', overflowY: 'auto', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
                           {brands.map(brand => (
                             <div 
                               key={brand.id}

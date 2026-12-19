@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import BlurText from './BlurText';
 import { useSettings } from '../hooks/useSettings.jsx';
+import { getHeroFontFamily, getHeroFontMeta } from '../lib/fonts';
 
 const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
   const [activeCar, setActiveCar] = useState(null);
@@ -68,6 +69,8 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
 
   const carouselCars = CARS.length > 0 ? [...CARS, ...CARS] : [];
   const currentText = heroTexts[textIndex % Math.max(1, heroTexts.length)];
+  const heroFontMeta = getHeroFontMeta(settings.hero_font);
+  const heroFontFamily = getHeroFontFamily(settings.hero_font);
 
   return (
     <section className="hero">
@@ -115,6 +118,9 @@ const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
             className="hero-blur-text"
             style={{
               color: currentText.color || '#ffffff',
+              fontFamily: heroFontFamily,
+              fontWeight: heroFontMeta.weight,
+              letterSpacing: heroFontMeta.tracking,
               transform: `scale(${currentText.size || 1})`
             }}
           />
