@@ -25,7 +25,7 @@ function App() {
   const [activeCustomerIndex, setActiveCustomerIndex] = useState(0);
   const [interactiveCustomerIndex, setInteractiveCustomerIndex] = useState(null);
   const customerGridRef = useRef(null);
-  const { cars: CARS, brands: BRANDS } = useCars();
+  const { cars: CARS, brands: BRANDS, loading: carsLoading } = useCars();
 
   const scrollToCustomer = (idx) => {
     const grid = customerGridRef.current;
@@ -112,7 +112,7 @@ function App() {
       <Navbar setSelectedBrand={setSelectedBrand} />
 
       <main>
-        <Hero />
+        <Hero onSelectCar={handleOpenModal} cars={CARS} loading={carsLoading} />
 
         {/* Brand Ribbon - Harmonic Symbols Only */}
         <section className="brand-ribbon glass-effect" style={{ 

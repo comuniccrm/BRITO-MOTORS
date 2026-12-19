@@ -3,14 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import BorderGlow from './BorderGlow';
 import BlurText from './BlurText';
 import { useSettings } from '../hooks/useSettings.jsx';
-import { useCars } from '../hooks/useCars';
 
-const Hero = () => {
-  const { cars: CARS, loading } = useCars();
+const Hero = ({ onSelectCar, cars: CARS = [], loading = false }) => {
   const [activeCar, setActiveCar] = useState(null);
   const settings = useSettings();
   
   const scrollRef = useRef(null);
+  const pointerDownPosRef = useRef(null);
   const [isInteracting, setIsInteracting] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [textIndex, setTextIndex] = useState(0);
@@ -199,9 +198,30 @@ const Hero = () => {
             {[...CARS, ...CARS].map((car, index) => (
               <motion.div
                 key={`${car.id}-${index}`}
+                role="button"
+                tabIndex={0}
+                aria-label={`Ver detalhes de ${car.name}`}
                 whileHover={{ scale: 1.05, transition: { duration: 0.2 } }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => setActiveCar(car)}
+                onPointerDown={(e) => {
+                  pointerDownPosRef.current = { x: e.clientX, y: e.clientY };
+                }}
+                onClick={(e) => {
+                  const start = pointerDownPosRef.current;
+                  pointerDownPosRef.current = null;
+                  if (start && (Math.abs(e.clientX - start.x) > 8 || Math.abs(e.clientY - start.y) > 8)) {
+                    return;
+                  }
+                  setActiveCar(car);
+                  onSelectCar?.(car);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveCar(car);
+                    onSelectCar?.(car);
+                  }
+                }}
                 style={{
                   minWidth: '220px',
                   borderRadius: '12px',
